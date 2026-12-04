@@ -1,22 +1,95 @@
-// China Television HQ (Nangang): traced from OSM footprint and one Commons photo (see sources.md)
+// China Television HQ (中國電視大廈), Nangang. Opened 2 Feb 1987 (zh.wikipedia 中國電視公司).
+// Footprint: OpenStreetMap way 75507695. Elevations, glass crown and mast: traced from Wikimedia Commons
+// photographs of the street front (see work/sources.md). Sides and back are not in any photo used and are
+// drawn plainly (illustrative).
+
+let CTV_FRONT = [0, 1];                        // outward normal of the street front, set in build()
+
+// Paint the CTV walls with their own elevation; every other facade goes to the kit's painter unchanged.
+// (All engine blocks are concatenated into one script, so the kit's function declaration already exists here.)
+const __kitElevation = paintSingaporeElevation;
+paintSingaporeElevation = function (g, id) {
+  const F = facades[id];
+  if (!F || !F.st || F.st.facade !== 'ctv') return __kitElevation(g, id);
+  return paintCTV(g, F);
+};
+
+function paintCTV(g, F) {
+  const { start, along, n, len: L, z, h } = F, H = h - z;
+  if (L < .3 || H < .4 || UPX > 1.1) return;
+  const X = Dv(...along, 0), Y = Dv(0, 0, -1), p = P(...start, h);
+  g.save(); g.transform(...X, ...Y, ...p); g.beginPath(); g.rect(0, 0, L, H); g.clip();
+  const sunny = n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2] > .14;
+  const shade = c => nightCol(sunny ? c : mix(c, '#8e839a', .19));
+  const box = (x, y, w, d, c) => { g.fillStyle = c; g.fillRect(x, y, w, d) };
+  // elevations run right-to-left as seen from outside: a box from u (viewer's left) of width w sits at x = L - u - w
+  const B = (u, y, w, d, c) => box(L - u - w, y, w, d, c);
+  const night = !!SEASON.night;
+  const coping = shade('#8d4d40'), dark = shade('#4a2620'), mull = shade('#4f3b35');
+  const pale = night ? '#ffe7a8' : shade('#c3d0d3'), amber = night ? '#ffd98a' : shade('#8c8a7a');
+  const front = n[0] * CTV_FRONT[0] + n[1] * CTV_FRONT[1] > .85 && L > 20;
+
+  function ribbon(u0, u1, y0, d) {              // a continuous band of windows with thin mullions
+    B(u0 - .12, y0 - .12, u1 - u0 + .24, d + .24, mull); B(u0, y0, u1 - u0, d, pale);
+    for (let u = u0 + 1.25; u < u1 - .2; u += 1.25) B(u, y0, .07, d, mull);
+  }
+
+  box(0, 0, L, .55, coping);                     // coping
+  box(0, H - 2.4, L, 2.4, dark);                 // ground floor in the shade behind the fence
+  if (!front) {                                  // curve and other sides: the top ribbon only
+    ribbon(.4, L - .4, 2.0, 1.3);
+    g.restore(); return;
+  }
+  // street front, from the photographs: top ribbon, a ledge, a two-storey glass curtain, signs
+  ribbon(1.0, L * .86, 2.0, 1.4);
+  B(0, H * .52, L * .86, .28, shade('#9a5a4b')); B(0, H * .52 + .28, L * .86, .22, dark);   // projecting ledge
+  const g0 = L * .33, g1 = L * .80, gy0 = H * .57, gy1 = H - 2.6;
+  B(g0 - .15, gy0 - .15, g1 - g0 + .3, gy1 - gy0 + .3, mull); B(g0, gy0, g1 - g0, gy1 - gy0, amber);
+  for (let u = g0 + 1.6; u < g1 - .2; u += 1.6) B(u, gy0, .07, gy1 - gy0, mull);
+  for (let y = gy0 + 2.8; y < gy1 - .2; y += 2.8) B(g0, y, g1 - g0, .07, mull);
+  if (UPX < .6) {
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = shade('#f4efe6'); g.font = 'bold 1.9px Arial, sans-serif';
+    wallText(g, 'viva TV', L - L * .2, H * .40, L * .2);                // OSM: VIVA TV studio in this building
+    g.fillStyle = night ? '#f6c445' : shade('#d8ad45');                  // gold vertical name (photo)
+    g.font = '1.45px "BiauKai","DFKai-SB","KaiTi","STKaiti","Noto Serif TC","WenQuanYi Zen Hei",serif';
+    [...'中國電視公司'].forEach((ch, i) => wallText(g, ch, L - L * .935, 4.4 + i * 1.6, 1.6));
+  }
+  g.restore();
+}
+
 const LANDMARKS = [
   {
     name: 'China Television HQ',
     ids: ['w75507695'],
     build() {
       const b = findBuilding('w75507695'), ring = b.ring, o = b.obb;
-      const H = 20;
-      const body = block(ring, 0, H, { facade: 'office', wall: ['#6c2e26', '#64291f'], floor: 4, bay: 4.2,
-                                       glass: ['#b9c7cc', '#a9bcc3'], trim: '#5a2822', dark: '#4a2a26' });
-      const crownBox = { c: o.c, ax: o.ax, L: o.L * 0.55, W: o.W * 0.6 };
-      return obj(ring, H + 6, () => {
-        const crown = roofOver(crownBox, H, { roof: 'gabled', pitch: 14, roofColour: '#9db4bb', eaves: 0.2 });
-        const hx = o.c[0] + o.ax[0] * o.L * 0.1, hy = o.c[1] + o.ax[1] * o.L * 0.1;
-        const mast = stick([hx, hy, H + 2], [hx, hy, H + 11], 0.25, '#c9ccd0');
-        return planOrder([
-          { fp: ring, z1: H, svg: body.draw() },
-          { fp: rect(o.c[0], o.c[1], 4, 4), z1: H + 11, svg: crown() + mast }
-        ]);
+      const a = o.ax, q = [-a[1], a[0]];                   // a: long axis (front at the -a end); q: across, +q = viewer's left
+      CTV_FRONT = [-a[0], -a[1]];
+      const H = 20;                                          // 5 storeys (OSM building:levels=5) x 4 m
+      const at = (s, t) => [o.c[0] + a[0] * s + q[0] * t, o.c[1] + a[1] * s + q[1] * t];
+      const box = (s0, s1, t0, t1) => ccw([at(s0, t0), at(s1, t0), at(s1, t1), at(s0, t1)]);
+      // crown: glass storey set back from the front, spanning roughly the middle half of the front (photo)
+      const s0 = -o.L / 2 + 6, crown = box(s0, s0 + 34, -o.W * .28, o.W * .20);
+      const small = box(s0 + 2, s0 + 14, -o.W * .38, -o.W * .29);    // the lower glass box beside it
+      const body = block(ring, 0, H, { facade: 'ctv', wall: ['#5f271f'], flatRoof: '#b9b1a6' });
+      const glassSt = { facade: 'glass', wall: ['#b7c6cb'], glass: ['#b9c9ce', '#aebfc5', '#c5d2d5'],
+                        frame: '#d9dcdc', flatRoof: '#a8bdc3' };
+      const top = block(crown, H, H + 6, glassSt), low = block(small, H, H + 3.2, glassSt);
+      const m = at(s0 + 8, -o.W * .10), mz = H + 6;
+      return obj(ring, H + 12, () => {
+        let mast = '';                                       // white lattice mast with dishes (photo)
+        const leg = (dx, dy) => stick([m[0] + dx * 1.2, m[1] + dy * 1.2, mz], [m[0] + dx * .35, m[1] + dy * .35, mz + 5.2], .09, '#eef0f0');
+        mast += leg(1, 1) + leg(-1, 1) + leg(1, -1) + leg(-1, -1);
+        for (const k of [1.6, 3.2, 4.6]) {
+          const r = 1.2 - (1.2 - .35) * k / 5.2;
+          mast += edge([m[0] - r, m[1] - r, mz + k], [m[0] + r, m[1] - r, mz + k], '#d9dcdc', .06)
+                + edge([m[0] - r, m[1] + r, mz + k], [m[0] + r, m[1] + r, mz + k], '#d9dcdc', .06);
+        }
+        mast += ball([m[0] + .5, m[1], mz + 3.6], .45, soft('#f1f2f0')) + ball([m[0] - .4, m[1] + .3, mz + 2.4], .38, soft('#f1f2f0'));
+        const ups = [{ c: avg(crown), svg: top.draw() + mast }, { c: avg(small), svg: low.draw() }]
+          .sort((u, v) => depthOf([...u.c, 0]) - depthOf([...v.c, 0]));
+        return body.draw() + ups.map(u => u.svg).join('');
       });
     }
   }
