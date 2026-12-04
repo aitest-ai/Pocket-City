@@ -36,8 +36,14 @@ function paintCTV(g, F) {
 
   box(0, 0, L, .55, coping);                     // coping
   box(0, H - 2.4, L, 2.4, dark);                 // ground floor in the shade behind the fence
-  if (!front) {                                  // curve and other sides: the top ribbon only
-    ribbon(.4, L - .4, 2.0, 1.3);
+  if (!front) {
+    if (L < 6) ribbon(.2, L - .2, 2.0, 1.3);    // the rounded corner: the front ribbon runs round it (photos)
+    else {                                       // sides and back: blank studio walls with a stair-core window strip
+      for (let u = L / 2; u < L - 3; u += 30) {
+        B(u - .7, 1.6, 1.4, H - 4.2, mull);
+        for (let y = 1.8; y < H - 2.8; y += 2.1) B(u - .55, y, 1.1, 1.5, pale);
+      }
+    }
     g.restore(); return;
   }
   // street front, from the photographs: top ribbon, a ledge, a two-storey glass curtain, signs
@@ -87,9 +93,36 @@ const LANDMARKS = [
                 + edge([m[0] - r, m[1] + r, mz + k], [m[0] + r, m[1] + r, mz + k], '#d9dcdc', .06);
         }
         mast += ball([m[0] + .5, m[1], mz + 3.6], .45, soft('#f1f2f0')) + ball([m[0] - .4, m[1] + .3, mz + 2.4], .38, soft('#f1f2f0'));
-        const ups = [{ c: avg(crown), svg: top.draw() + mast }, { c: avg(small), svg: low.draw() }]
-          .sort((u, v) => depthOf([...u.c, 0]) - depthOf([...v.c, 0]));
+        const c2 = r => [r.reduce((t, p) => t + p[0], 0) / r.length, r.reduce((t, p) => t + p[1], 0) / r.length, H];
+        const ups = [{ c: c2(crown), svg: top.draw() + mast }, { c: c2(small), svg: low.draw() }]
+          .sort((u, v) => depthOf(u.c) - depthOf(v.c));
         return body.draw() + ups.map(u => u.svg).join('');
+      });
+    }
+  },
+  {
+    // 法皇商務飯店 (King of France Palace Hotel): white neo-classical front with a green glass dome on the street
+    // corner beside CTV (Commons photos 20061223, 20171210). OSM: building:levels=5.
+    name: 'King of France Palace Hotel',
+    ids: ['w503782260'],
+    build() {
+      const b = findBuilding('w503782260'), ring = b.ring, H = 5 * 3.5;
+      const body = block(ring, 0, H, { facade: 'civic', wall: ['#f1ede4'], trim: '#ffffff', floor: 3.5, bay: 3.2,
+                                       glass: ['#9fb3b8', '#aec0c3'], flatRoof: '#d9d4ca', parapet: 1.0 });
+      const c = [-18.6, 94.0], R = 3.0, n = 18;
+      const ring3 = (r, z) => Array.from({ length: n }, (_, i) => [c[0] + r * Math.cos(i * 2 * Math.PI / n), c[1] + r * Math.sin(i * 2 * Math.PI / n), z]);
+      return obj(ring, H + 9, () => {
+        let s = body.draw();
+        s += loft(ring3(R, H), ring3(R, H + 2.4), nr => tone(nr, soft('#f4f0e7')));          // drum
+        s += shape(ring3(R + .25, H + 2.4), '#ffffff', .5);                                   // cornice
+        const zd = H + 2.4;
+        for (let k = 0; k < 6; k++) {                                                       // dome in six courses
+          const a0 = k * Math.PI / 12, a1 = (k + 1) * Math.PI / 12;
+          s += loft(ring3(R * Math.cos(a0), zd + R * Math.sin(a0)), ring3(Math.max(.05, R * Math.cos(a1)), zd + R * Math.sin(a1)),
+                    nr => tone(nr, soft('#5f9e92')));
+        }
+        s += stick([c[0], c[1], zd + R], [c[0], c[1], zd + R + 1.6], .08, '#e9e4d6') + ball([c[0], c[1], zd + R + 1.7], .22, soft('#e9e4d6'));
+        return s;
       });
     }
   }

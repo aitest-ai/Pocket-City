@@ -10,19 +10,20 @@
   "default": {
    "facade": "apartment",
    "wall": [
-    "#d6d3ca",
-    "#cbc7bb",
-    "#dad6c8",
-    "#d9cdbb"
+    "#d8d6cf",
+    "#cfd0cc",
+    "#c9cdc8",
+    "#dedad0",
+    "#d3d6d0"
    ],
    "roof": "flat",
-   "levels": 5,
-   "floor": 3.2,
+   "levels": 4,
+   "floor": 3.0,
    "flatRoof": "#b9b5ab",
    "parapet": 0.9,
    "shop": "poi",
-   "balcony": "some",
-   "dark": "#5d5f63",
+   "balcony": true,
+   "dark": "#565b59",
    "glass": [
     "#a9bdc4",
     "#b6c8cd",
@@ -43,28 +44,24 @@
    },
    {
     "if": {
-     "type": "hotel"
+     "nearStreet": true
     },
     "set": {
-     "facade": "apartment",
-     "wall": [
-      "#d7b9a4",
-      "#dcc3ad"
+     "shop": "street",
+     "awning": true,
+     "shopHeight": 3.2,
+     "awnings": [
+      "#3f86b8",
+      "#4f9fca",
+      "#5c8f6a"
      ],
-     "levels": 5,
-     "shop": "none"
+     "awningDepth": 1.4,
+     "stripes": false
     }
    }
   ]
  },
- "buildings": {
-  "w987090187": {
-   "levels": 8,
-   "wall": [
-    "#d7c0ac"
-   ]
-  }
- },
+ "buildings": {},
  "palette": {
   "ground": "#ddd8cc",
   "road": "#8f9096",
@@ -434,12 +431,12 @@
    "id": "ctv",
    "label": "China Television",
    "camera": {
-    "yaw": 35,
-    "pitch": 26,
-    "zoom": 2.4,
-    "x": -55,
-    "y": 25,
-    "z": 8
+    "yaw": 115,
+    "pitch": 18,
+    "zoom": 3.2,
+    "x": -62,
+    "y": 86,
+    "z": 9
    }
   },
   {
@@ -462,12 +459,26 @@
    "count": "1",
    "icon": "landmark",
    "camera": {
-    "yaw": 35,
-    "pitch": 26,
-    "zoom": 2.4,
-    "x": -55,
-    "y": 25,
-    "z": 8
+    "yaw": 115,
+    "pitch": 18,
+    "zoom": 3.2,
+    "x": -62,
+    "y": 86,
+    "z": 9
+   }
+  },
+  {
+   "name": "King of France Palace Hotel",
+   "source": "OSM footprint · Commons photos",
+   "count": "1",
+   "icon": "landmark",
+   "camera": {
+    "yaw": 110,
+    "pitch": 20,
+    "zoom": 4.5,
+    "x": -16,
+    "y": 88,
+    "z": 10
    }
   },
   {
@@ -502,7 +513,7 @@
  "notes": [
   {
    "title": "China Television HQ",
-   "text": "The company moved its headquarters to Nangang in 1986; the main building opened on 2 Feb 1987 and the second building was completed in 1999. Walls, glass crown and mast are traced from one Commons photo; the gold lettering is not drawn.",
+   "text": "The company moved its headquarters to Nangang in 1986; the main building opened on 2 Feb 1987. The street front (ribbon window, glass curtain, viva TV and the gold name) and the glass crown are traced from Commons photos; the blank back with its stair-core windows from a photo taken on Xingnan Street.",
    "links": [
     {
      "label": "Wikipedia: 中國電視公司",
@@ -511,16 +522,38 @@
     {
      "label": "Commons photo (CC BY-SA 4.0, Solomon203)",
      "url": "https://commons.wikimedia.org/wiki/File:China_Television_Building_and_traffic_signal_cabinet_20191027.jpg"
+    },
+    {
+     "label": "Commons photo, front (2017)",
+     "url": "https://commons.wikimedia.org/wiki/File:King_Of_France_Palace_Hotel,_China_Television_Building_and_Mitsubishi_Freeca_7511-GY_20171210.jpg"
     }
    ]
   },
   {
    "title": "Everyday blocks",
-   "text": "Older apartments on Chongyang Road have grey-white walls, window grilles, air-conditioner units and shops at street level. Storey counts (5) are illustrative: OpenStreetMap has no heights for 66 of the 68 buildings.",
+   "text": "Along Xingnan Street the walk-up apartments have four storeys: shops with blue awnings at street level and three floors with window grilles and air conditioners above. OpenStreetMap has no heights for these 66 blocks; four storeys is applied to all of them from the photographs.",
    "links": [
+    {
+     "label": "Commons photo, Xingnan Street (2010)",
+     "url": "https://commons.wikimedia.org/wiki/File:China_Television_Building_far_view_from_Xingnan_Street_20100913.jpg"
+    },
     {
      "label": "Commons photo, Chongyang Road",
      "url": "https://commons.wikimedia.org/wiki/File:Yakult_Taiwan_831-RU_left_side_on_Chongyang_Road_20131025.jpg"
+    }
+   ]
+  },
+  {
+   "title": "King of France Palace Hotel",
+   "text": "The five-storey hotel beside CTV has a white front and a green glass dome on its street corner; the dome is drawn from two Commons photos, its size is estimated.",
+   "links": [
+    {
+     "label": "Commons photo (2017)",
+     "url": "https://commons.wikimedia.org/wiki/File:King_Of_France_Palace_Hotel,_China_Television_Building_and_Mitsubishi_Freeca_7511-GY_20171210.jpg"
+    },
+    {
+     "label": "Commons photo (2006)",
+     "url": "https://commons.wikimedia.org/wiki/File:China_Television_Building,_Chongyang_Park_and_zebra_crossing_20061223.jpg"
     }
    ]
   },
