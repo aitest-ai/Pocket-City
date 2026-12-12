@@ -79,7 +79,6 @@
         if (view) { view.dispose(); view.stage.dispose(); view.el.remove(); }
         shown = g;
         view = App.kit.gameView(shell.main, g, { title: true, onEvent: onEvent });
-        view.rt.on('reset', function () { /* reset 前的數據在 snapshot 時已記下 */ });
         shell.main.appendChild(banner);
       }
       mountView(game);
@@ -322,5 +321,6 @@
     }
   });
 
+  // 星系展覽廳的「登陸別人的星球」用同一套匯入規則。
   App.testflight = { importShared: importShared, friendlyError: friendlyError };
 })();

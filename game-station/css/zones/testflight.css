@@ -1,1 +1,65 @@
-/* zones/testflight.css — 施工中 */
+/* zones/testflight.css — 擁有者：zone-testflight（第 8 艙：試飛場） */
+.tf-report { display: grid; gap: 8px; }
+.tf-run { display: grid; gap: 8px; }
+.tf-h { font-size: var(--fs-md); padding-top: 4px; border-top: 2px dashed var(--hull-200); }
+.tf-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tf-stat {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'icon label' 'icon value' 'note note';
+  column-gap: 8px; align-items: center; padding: 8px 10px;
+  border: var(--bd); border-radius: var(--r-sm); background: var(--hull-0);
+}
+.tf-stat.has-note { grid-column: 1 / -1; background: #fff4d1; }
+.tf-stat__icon { grid-area: icon; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--zone); border: 1.5px solid var(--ink-900); }
+.tf-stat__label { grid-area: label; font-size: var(--fs-xs); color: var(--ink-500); }
+.tf-stat__value { grid-area: value; font-weight: 400; font-size: var(--fs-md); }
+.tf-stat__note { grid-area: note; margin-top: 6px; font-size: var(--fs-sm); line-height: 1.5; }
+
+.tf-note { font-size: var(--fs-md); color: var(--ink-700); }
+.modal__body > p.tf-note { font-size: var(--fs-md); }
+.tf-msg { min-height: 1.4em; color: #9a5a00; font-size: var(--fs-sm); }
+
+.tf-fb-list { display: grid; gap: 8px; }
+.tf-fb { display: grid; gap: 6px; padding: 10px 12px; border: var(--bd); border-radius: var(--r-sm); background: var(--hull-0); }
+.tf-fb__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tf-fb__like, .tf-fb__wish { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; font-size: var(--fs-sm); line-height: 1.5; overflow-wrap: anywhere; }
+.tf-fb__tag { padding: 0 8px; border-radius: 99px; border: 1.5px solid var(--ink-900); font-size: var(--fs-xs); white-space: nowrap; }
+.tf-fb__like .tf-fb__tag { background: #c9f4e5; }
+.tf-fb__wish .tf-fb__tag { background: #d5ecff; }
+
+.tf-fix { display: grid; gap: 8px; }
+.tf-fix__btn {
+  --c: var(--sky);
+  display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; text-align: left;
+  border: var(--bd); border-radius: var(--r-sm); background: var(--hull-0); box-shadow: var(--press);
+  transition: transform var(--dur) var(--ease);
+}
+.tf-fix__btn:hover { transform: translateY(-2px); }
+.tf-fix__icon { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--c); border: 1.5px solid var(--ink-900); }
+.tf-fix__text { display: grid; line-height: 1.3; }
+.tf-fix__text strong { font-weight: 400; }
+.tf-fix__text span { font-size: var(--fs-xs); color: var(--ink-500); }
+
+.tf-versions { display: grid; gap: 6px; }
+.tf-ver { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--hull-100); }
+.tf-ver__n { padding: 0 8px; border-radius: 99px; background: var(--zone); border: 1.5px solid var(--ink-900); font-size: var(--fs-xs); align-self: start; }
+.tf-ver__note { font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.tf-ver .ctl__hint { grid-column: 2; }
+
+/* 試玩畫面上方的橫幅（同學試玩、玩同學的遊戲） */
+.tf-banner {
+  position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 4;
+  display: flex; align-items: center; gap: 14px; max-width: calc(100% - 24px);
+  padding: 8px 8px 8px 16px; border: var(--bd); border-radius: var(--r-lg);
+  background: var(--hull-50); box-shadow: var(--press), var(--lift);
+}
+.tf-banner__text { display: flex; align-items: center; gap: 8px; font-size: var(--fs-lg); min-width: 0; }
+.tf-banner__text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-banner__btns { display: flex; gap: 6px; flex: none; }
+/* 有橫幅時，試玩工具列移到下方，不要互相擋住 */
+.tf-friend .kit-bar, .tf-swap .kit-bar { top: auto; bottom: 12px; }
+.tf-friend .rt-bar, .tf-swap .rt-bar { top: 74px; }
+
+/* 同學試玩模式：試玩畫面佔滿，編輯面板先收起來 */
+.tf-friend .zs-body { grid-template-columns: 1fr; }
+.tf-friend .zs-side, .tf-friend .zs-side-toggle, .tf-friend .guide { display: none !important; }
+.tf-friend .zs-top .btn:not(.btn--primary) { visibility: hidden; }

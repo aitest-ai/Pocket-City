@@ -1213,7 +1213,6 @@
         o.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
       }
 
-      window.__wd = { pos: pos, camOff: camOff, cam: camera };
       st.start();
 
       return function cleanup() {
