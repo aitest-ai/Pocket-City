@@ -72,7 +72,7 @@
     }
   };
 
-  function isObj(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+  function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
 
   // 把預設值補進舊存檔缺少的欄位（不覆蓋已有的）。
   function fill(target, defs) {
@@ -504,6 +504,7 @@
   App.registerScreen = function (id, def) { screens[id] = def; };
   App.registerZone = function (id, def) { zones[id] = def; };
   App.hasZone = function (id) { return !!zones[id]; };
+  App.hasScreen = function (id) { return !!screens[id]; };
   App.route = { name: '', params: {} };
 
   function parse(route, params) {

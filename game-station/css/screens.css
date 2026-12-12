@@ -1,0 +1,118 @@
+/* screens.css — 擁有者：shell（報到由 core）
+ * 登艦報到、任務中心、老師後台、施工中替身的版面。 */
+
+/* ───────── 登艦報到 ───────── */
+.ck-wrap {
+  position: relative; min-height: 100%; padding: 32px 20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+}
+.ck-bot { display: flex; align-items: flex-end; gap: 12px; max-width: 560px; }
+.ck-bot__face { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 20px; background: var(--sky); border: var(--bd); box-shadow: var(--press); animation: float 3.5s ease-in-out infinite; }
+.ck-bot__say {
+  position: relative; padding: 12px 16px; border-radius: 18px 18px 18px 4px;
+  background: var(--hull-0); border: var(--bd); box-shadow: var(--press); font-size: var(--fs-md);
+}
+.ck-card { position: relative; width: min(560px, 100%); padding: 24px; display: grid; gap: 16px; overflow: hidden; }
+.ck-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px dashed var(--hull-200); }
+.ck-logo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--coral); border: var(--bd); color: var(--ink-900); flex: none; }
+.ck-title { font-size: var(--fs-xl); }
+.ck-sub { color: var(--ink-500); font-size: var(--fs-sm); letter-spacing: .3em; }
+.ck-grid { display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: start; }
+.ck-avatar {
+  --suit: var(--coral);
+  display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: 20px; border: var(--bd);
+  background: linear-gradient(180deg, var(--space-700), var(--space-800)); color: var(--ink-900);
+  position: relative; overflow: hidden;
+}
+.ck-avatar::before { content: ''; position: absolute; left: 50%; top: 52%; width: 84px; height: 84px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--suit); border: var(--bd); }
+.ck-avatar .icon { position: relative; color: var(--hull-0); stroke-width: 1.6; filter: drop-shadow(0 2px 0 rgba(27,32,64,.6)); }
+.ck-form { display: grid; gap: 14px; }
+.ck-note { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--ink-500); margin-top: -6px; }
+.ck-msg { min-height: 1.4em; color: #b4532f; font-size: var(--fs-sm); }
+.ck-stamp {
+  position: absolute; right: 26px; top: 70px; display: grid; justify-items: center; gap: 2px;
+  padding: 12px 14px; border: 3px solid var(--coral); border-radius: 50%; color: var(--coral);
+  font-size: var(--fs-sm); transform: rotate(-14deg) scale(1.6); opacity: 0; pointer-events: none;
+  transition: transform .35s var(--ease), opacity .2s;
+}
+.ck-card.is-stamped .ck-stamp { opacity: 1; transform: rotate(-14deg) scale(1); }
+@media (max-width: 560px) { .ck-grid { grid-template-columns: 1fr; } .ck-avatar { max-width: 140px; } }
+
+/* ───────── 任務中心（後台共用） ───────── */
+.cc { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; }
+.cc-top { display: flex; align-items: center; gap: 16px; padding: 12px 20px; color: var(--hull-50); flex-wrap: wrap; }
+.cc-brand { display: flex; align-items: center; gap: 10px; font-size: var(--fs-lg); white-space: nowrap; }
+.cc-top .tabs { flex: 1; max-width: 640px; }
+.cc-me { display: flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; }
+.cc-me__avatar { --suit: var(--coral); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--suit); border: 2px solid var(--hull-50); color: var(--hull-0); }
+.cc-me__nick { max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
+.cc-scroll { overflow-y: auto; padding: 8px 20px 40px; }
+.cc-body { max-width: 1180px; margin: 0 auto; }
+.cc-h { color: var(--hull-50); font-size: var(--fs-lg); margin: 18px 0 10px; }
+.cc-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.cc-next {
+  --zone: var(--sky);
+  display: flex; align-items: center; gap: 18px; padding: 18px 22px; margin: 8px 0 20px;
+  background: var(--hull-50); border: var(--bd); border-radius: var(--r-lg); box-shadow: var(--press), var(--lift);
+  border-left: 14px solid var(--zone);
+}
+.cc-next__icon { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 20px; background: var(--zone); border: var(--bd); }
+.cc-next__text { flex: 1; display: grid; gap: 2px; }
+.cc-next__text strong { font-weight: 400; font-size: var(--fs-xl); }
+.cc-next--done { border-left-color: var(--mint); }
+.cc-next--done .cc-next__icon { background: var(--sun); }
+
+.cc-missions { display: grid; gap: 18px; }
+.cc-session__title { display: flex; align-items: center; gap: 10px; color: var(--hull-50); font-size: var(--fs-lg); margin-bottom: 10px; flex-wrap: wrap; }
+.cc-session__n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sun); color: var(--ink-900); border: 2px solid var(--ink-900); font-size: var(--fs-md); }
+.cc-session__date { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); color: var(--ink-300); }
+.cc-session.is-locked .cc-session__n { background: var(--hull-200); }
+.cc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.cc-cards--works { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.cc-cards .card .progress { width: 100%; }
+
+.cc-pass { display: flex; align-items: center; gap: 20px; padding: 20px 24px; margin: 8px 0 18px; }
+.cc-pass > div:nth-child(2) { flex: 1; }
+.cc-pass h2 { font-size: var(--fs-2xl); }
+.cc-pass__avatar { --suit: var(--coral); display: grid; place-items: center; width: 96px; height: 96px; border-radius: 28px; background: var(--suit); border: var(--bd); color: var(--hull-0); }
+.cc-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.cc-badge {
+  display: grid; justify-items: center; text-align: center; gap: 6px; padding: 18px 12px;
+  border: 2px dashed var(--ink-300); border-radius: var(--r-lg); color: var(--ink-300); background: rgba(255,255,255,.04);
+}
+.cc-badge strong { font-weight: 400; }
+.cc-badge .ctl__hint { color: var(--ink-300); }
+.cc-badge__icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 2px dashed currentColor; }
+.cc-badge.is-on { border: var(--bd); border-style: solid; background: var(--hull-50); color: var(--ink-900); box-shadow: var(--press); }
+.cc-badge.is-on .ctl__hint { color: var(--ink-500); }
+.cc-badge.is-on .cc-badge__icon { background: var(--sun); border: var(--bd); }
+
+.cc-settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; margin-top: 8px; }
+.cc-about { grid-column: 1 / -1; color: var(--ink-300); font-size: var(--fs-xs); }
+
+/* ───────── 老師後台 ───────── */
+.ad { position: absolute; inset: 0; }
+.ad-gate { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(400px, calc(100% - 32px)); padding: 24px; display: grid; gap: 14px; justify-items: start; }
+.ad-gate .ctl, .ad-gate .cc-row { width: 100%; }
+.ad-gate .cc-row { justify-content: flex-end; }
+.ad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start; margin-top: 8px; }
+.ad-sessions { display: grid; gap: 10px; }
+.ad-session { display: grid; grid-template-columns: 1fr 160px; gap: 6px 10px; align-items: end; padding: 10px; border-radius: var(--r-sm); background: var(--hull-50); border: 2px solid var(--hull-200); }
+.ad-session.is-open { border-color: var(--mint); }
+.ad-zones { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+.ad-table-wrap { overflow-x: auto; }
+.ad-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.ad-table th, .ad-table td { padding: 6px 10px; border-bottom: 1.5px solid var(--hull-200); text-align: right; white-space: nowrap; }
+.ad-table th:first-child, .ad-table td:first-child { text-align: left; }
+.ad-table th { font-weight: 400; color: var(--ink-500); }
+.ad-prog { display: grid; gap: 8px; }
+.ad-prog__row { display: grid; grid-template-columns: 7em 1fr 6em; gap: 10px; align-items: center; font-size: var(--fs-sm); }
+.ad-stuck { display: grid; gap: 6px; font-size: var(--fs-sm); }
+.ad-stuck li { display: grid; grid-template-columns: 11em 1fr; gap: 10px; }
+
+.help-tip { padding: 14px 16px; border-radius: var(--r-md); background: #fff4d1; border: var(--bd); font-size: var(--fs-lg); }
+
+/* ───────── 施工中 ───────── */
+.stub { position: absolute; inset: 0; display: grid; place-items: center; background: repeating-linear-gradient(-45deg, var(--hull-100) 0 22px, var(--hull-50) 22px 44px); }
+.stub .empty { background: var(--hull-50); border: var(--bd); border-radius: var(--r-lg); box-shadow: var(--press); max-width: 440px; }

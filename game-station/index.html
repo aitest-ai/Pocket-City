@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星際遊戲製造站</title>
+  <meta name="description" content="教國小學生做遊戲的 3D 學習平台：在太空站的各個艙，一步一步做出自己的遊戲。">
+  <meta name="theme-color" content="#141a3a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23141a3a'/%3E%3Cpath d='M12 3c3 2 5 5.5 5 9.5L15 16H9l-2-3.5C7 8.5 9 5 12 3z' fill='%23ff7a59' stroke='%23fff9ee' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='10' r='1.6' fill='%23fff9ee'/%3E%3C/svg%3E">
+  <link rel="preload" href="vendor/fonts/huninn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <style>
+    #splash { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: #141a3a; color: #fff9ee; transition: opacity .35s; }
+    #splash.is-out { opacity: 0; pointer-events: none; }
+    #splash p { font-size: 1.1rem; letter-spacing: .2em; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="splash"><p>太空站啟動中……</p></div>
+  <noscript><p style="color:#fff;padding:24px">需要開啟 JavaScript 才能使用製造站。</p></noscript>
+
+  <script src="vendor/three/three.min.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data.js"></script>
+  <!-- engine -->
+  <script src="js/command.js"></script>
+  <script src="js/admin.js"></script>
+  <!-- world -->
+  <!-- zones -->
+  <script src="js/main.js"></script>
+</body>
+</html>
