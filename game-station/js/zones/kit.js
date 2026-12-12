@@ -79,7 +79,8 @@
       // 遊戲資料改過了：重新載入（不自動開始，除非 autoplay）
       reload: function (g, autoplay) { game = g; rt.reload(g, autoplay); syncFocus(); },
       setMode: function (m) { rt.setMode(m); },
-      dispose: function () { rt.dispose(); }
+      // 釋放 runtime 與舞台（都可重複呼叫）
+      dispose: function () { rt.dispose(); st.dispose(); }
     };
     rt.on('start', syncFocus);
     rt.start();

@@ -65,7 +65,8 @@
     var alive = true;
     var lab = {
       zone: cfg.zone, game: game, shell: shell, editor: null, target: 'hero', unlock: cfg.unlock,
-      started: null, playedOnce: false
+      started: null, playedOnce: false,
+      modals: []   // 這一艙開的對話框；離開時一起關掉，不留在下一個畫面
     };
 
     /* 版面 */
@@ -188,7 +189,13 @@
       });
       lastCompiled[t] = JSON.stringify(compile(lab.programOf(t)).scripts);
       // 預設縮放偏小；國小生的手需要大一點的積木
-      if (lab.editor.workspace.setScale && !(App.state.settings.bigText)) lab.editor.workspace.setScale(0.8);
+      var ws = lab.editor.workspace;
+      if (!App.state.settings.bigText) ws.setScale(0.8);
+      // 縮放是以中心為準，原本的積木會被推到工具箱底下；捲回左上角
+      if (ws.getTopBlocks(false).length) {
+        var bb = ws.getBlocksBoundingBox();
+        ws.scroll(24 - bb.left * ws.scale, 20 - bb.top * ws.scale);
+      }
     }
     // 換編輯對象：先把目前的存起來，再整個重新掛一次（工具箱也會跟著換）
     lab.setTarget = function (t) {
@@ -277,6 +284,7 @@
         lab.editor.dispose();
         lab.editor = null;
       }
+      lab.modals.forEach(function (m) { m.close(); });
       refreshSoon.cancel();
       saveSoon.cancel();
       if (cfg.cleanup) cfg.cleanup(lab);
@@ -334,7 +342,7 @@
         zone: Z, unlock: 4,
         intro: function (lab) {
           if (lab.game.settings.controls === 'blocks') return;
-          introCard({
+          lab.modals.push(introCard({
             title: '主角要聽你的話', icon: 'bolt',
             lines: ['從現在起，主角要聽你的積木才會動。', '用「當按住 → 鍵」接上「往右走」，主角就會往右走。四個方向和跳躍，都由你來寫。'],
             onYes: function () {
@@ -343,7 +351,7 @@
               lab.changed();
               ui.toast('主角現在聽積木的了', { kind: 'good' });
             }
-          });
+          }));
         },
         side: function (lab) {
           var g = lab.game;

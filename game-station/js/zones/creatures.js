@@ -81,7 +81,7 @@
       models.appendChild(b);
     });
     var speed = ui.slider({ label: '速度', min: 0.5, max: 10, step: 0.5, value: data.speed, unit: ' 格/秒', onInput: function (v) { data.speed = v; } });
-    ui.modal({
+    lab.modals.push(ui.modal({
       title: old ? '修改生物' : '新生物', icon: 'alien', wide: true,
       body: [el('div', { class: 'cr-form' },
         el('div', { class: 'cr-form__col' }, name.el, role.el, speed.el,
@@ -108,7 +108,7 @@
           if (!old) ui.toast('做好「' + n + '」了。到「放生物」地圖把牠放進關卡吧', { kind: 'good', ms: 3600 });
         } }
       ]
-    });
+    }));
   }
 
   function removeKind(lab, id) {
@@ -279,16 +279,22 @@
           map = mapView(lab);
           map.el.hidden = true;
           lab.stageBox.appendChild(map.el);
-          var mode = ui.segmented({ value: 'play', options: [{ id: 'play', label: '試玩', icon: 'gamepad' }, { id: 'map', label: '放生物', icon: 'map' }], onChange: function (v) { setMode(v); } });
+          var mode = ui.segmented({ value: 'play', options: [{ id: 'play', label: '遊戲', icon: 'gamepad' }, { id: 'map', label: '放生物', icon: 'map' }], onChange: function (v) { setMode(v); } });
           mode.el.classList.add('cr-mode');
           mode.el.setAttribute('aria-label', '右邊要顯示什麼');
           lab.playHead.insertBefore(mode.el, lab.playTools);
+          lab.playPane.classList.add('has-mode');
           function setMode(v) {
             var isMap = v === 'map';
             mode.set(v);
             map.el.hidden = !isMap;
             lab.playPane.classList.toggle('is-map', isMap);
-            if (isMap) { lab.view.rt.pause(); map.renderChips(); map.draw(); }
+            if (isMap) {
+              lab.view.rt.pause();
+              map.renderChips(); map.draw();
+              // 窄螢幕時「跟著做」浮在地圖上，先收起來；孩子隨時可以再打開
+              if (!window.matchMedia('(min-width: 1100px)').matches) lab.shell.guide.open(false);
+            }
           }
           lab.showMap = function () { setMode('map'); };
           var basePlay = lab.play;

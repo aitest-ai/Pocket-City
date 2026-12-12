@@ -90,18 +90,32 @@
     var pal = model.palette.map(function (c) { return App.gfx.color(c); });
     if (opts.recolor) Object.keys(opts.recolor).forEach(function (i) { pal[i] = App.gfx.color(opts.recolor[i]); });
     var height = opts.height || (model.kind === 'prop' ? 1 : model.kind === 'creature' ? 0.9 : 1.5);
-    var maxDim = Math.max(gd.H, gd.W * 0.75, gd.D * 0.75);
+    // 依「實際有方塊的範圍」縮放與置中，空著的格子不算。
+    var x0 = gd.W, y0 = gd.H, z0 = gd.D, x1 = -1, y1 = -1, z1 = -1;
+    for (var yy = 0; yy < gd.H; yy++) for (var zz = 0; zz < gd.D; zz++) for (var xx = 0; xx < gd.W; xx++) {
+      if (!gd.get(xx, yy, zz)) continue;
+      if (xx < x0) x0 = xx; if (xx > x1) x1 = xx;
+      if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
+      if (zz < z0) z0 = zz; if (zz > z1) z1 = zz;
+    }
+    if (x1 < 0) { x0 = y0 = z0 = 0; x1 = y1 = z1 = 0; }
+    var W = x1 - x0 + 1, H = y1 - y0 + 1, D = z1 - z0 + 1;
+    var maxDim = Math.max(H, W * 0.75, D * 0.75, 3);
     var s = height / maxDim;
     var geo = Engine.mesher.build({
-      W: gd.W, H: gd.H, D: gd.D, scale: s,
-      offset: [-gd.W * s / 2, 0, -gd.D * s / 2],
+      W: W, H: H, D: D, scale: s,
+      offset: [-W * s / 2, 0, -D * s / 2],
       // 模型的臉畫在 z=0，遊戲裡「前面」是 +z，所以沿 z 翻過來。
-      get: function (x, y, z) { return z < 0 || z >= gd.D ? 0 : gd.get(x, y, gd.D - 1 - z); },
+      get: function (x, y, z) {
+        if (x < 0 || y < 0 || z < 0 || x >= W || y >= H || z >= D) return 0;
+        return gd.get(x0 + x, y0 + y, z1 - z);
+      },
       color: function (id) { return pal[id - 1] || pal[0]; }
     });
     var m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
     m.castShadow = true;
-    m.userData.size = [gd.W * s, gd.H * s, gd.D * s];
+    m.userData.size = [W * s, H * s, D * s];
+    m.userData.cell = s;
     return m;
   }
 

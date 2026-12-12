@@ -395,7 +395,7 @@
     }
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.setPixelRatio(q.pixelRatio);
-    if (!opts.alpha) renderer.setClearColor(gfx.color(opts.clear || '#141a3a'), 1);
+    if (!opts.alpha) renderer.setClearColor(new THREE.Color(opts.clear || '#141a3a'), 1); // r128：清除色不經輸出編碼，直接用 sRGB 值
     if (q.shadows && opts.shadows !== false) {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -746,17 +746,23 @@
   }
   function unpack(prefix, text) {
     text = String(text || '').replace(/\s+/g, '');
-    if (text.indexOf(prefix) !== 0) return Promise.reject(new Error('這段文字不是製造站的存檔。請確認有從頭複製到尾。'));
+    var what = prefix === GAME_PREFIX ? '分享碼' : '存檔文字';
+    if (text.indexOf(prefix) !== 0) {
+      if (prefix === GAME_PREFIX && text.indexOf(SAVE_PREFIX) === 0) return Promise.reject(new Error('這是整份存檔，不是分享碼。請到任務中心的「設定」載入。'));
+      if (prefix === SAVE_PREFIX && text.indexOf(GAME_PREFIX) === 0) return Promise.reject(new Error('這是遊戲分享碼，不是存檔。請到試飛場或展覽廳貼上。'));
+      return Promise.reject(new Error('這段文字不是製造站的' + what + '。請確認有從頭複製到尾。'));
+    }
     var mode = text.charAt(prefix.length);
     var bytes;
+    var short = new Error(what + '好像少了一段。請重新複製完整的文字。');
     try { bytes = fromB64(text.slice(prefix.length + 1)); }
-    catch (e) { return Promise.reject(new Error('存檔文字好像少了一段。請重新複製完整的文字。')); }
-    var done = function (b) { return JSON.parse(new TextDecoder().decode(b)); };
+    catch (e) { return Promise.reject(short); }
+    var done = function (b) {
+      try { return JSON.parse(new TextDecoder().decode(b)); } catch (e) { throw short; }
+    };
     if (mode === 'J') return Promise.resolve(bytes).then(done);
     if (mode === 'Z' && window.DecompressionStream) {
-      return pipe(bytes, new DecompressionStream('gzip')).then(done).catch(function () {
-        throw new Error('存檔文字好像少了一段。請重新複製完整的文字。');
-      });
+      return pipe(bytes, new DecompressionStream('gzip')).then(done).catch(function () { throw short; });
     }
     return Promise.reject(new Error('這個瀏覽器讀不了這種存檔文字，請改用 Chrome 或 Edge。'));
   }

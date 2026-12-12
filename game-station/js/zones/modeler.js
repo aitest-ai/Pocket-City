@@ -869,13 +869,7 @@
           var m = Engine.voxel.mesh(model, { height: h });
           m.castShadow = false;
           previewGroup.add(m);
-          // 方塊真正佔的高度（空間裡空著的部分不算）
-          var top = 0;
-          for (var y = grid.H - 1; y >= 0 && !top; y--) for (var i = 0; i < grid.W * grid.D; i++) {
-            if (grid.data[y * grid.W * grid.D + i]) { top = y + 1; break; }
-          }
-          var maxDim = Math.max(grid.H, grid.W * 0.75, grid.D * 0.75);
-          var real = Math.round(top * h / maxDim * 10) / 10;
+          var real = Math.round(m.userData.size[1] * 10) / 10;
           text = '在遊戲裡，一格地面就這麼大。「' + model.name + '」大約 ' + real + ' 格高。';
         } else {
           text = '先放一些方塊，才看得到它在遊戲裡的樣子。';

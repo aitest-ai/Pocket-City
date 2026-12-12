@@ -71,7 +71,7 @@
       media: App.base + 'vendor/blockly/media/',
       sounds: !(window.App && App.state && App.state.settings.sound === false),
       trashcan: true,
-      zoom: { controls: true, wheel: false, startScale: big ? 0.85 : 0.72, maxScale: 1.6, minScale: 0.4, scaleSpeed: 1.15 },
+      zoom: { controls: true, wheel: false, startScale: big ? 0.95 : 0.8, maxScale: 1.6, minScale: 0.4, scaleSpeed: 1.15 },
       move: { scrollbars: true, drag: true, wheel: true },
       grid: { spacing: 24, length: 2, colour: '#e9dcc0', snap: true },
       readOnly: !!o.readOnly

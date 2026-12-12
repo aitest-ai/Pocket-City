@@ -717,7 +717,7 @@
       if (hit.y) b.vy = 0;
       if (hit.x) b.vx = 0;
       if (hit.z) b.vz = 0;
-      if (b.ground && !wasGround && b === hero) fx('land', b.x, b.y, b.z);
+      if (b.ground && !wasGround && b === hero) { fx('land', b.x, b.y, b.z); sfx('land'); }
     }
 
     function update(dt, t) {

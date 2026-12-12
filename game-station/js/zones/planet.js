@@ -584,7 +584,7 @@
       function disposeView() {
         clearInterval(scoutTimer);
         scoutCheck();
-        if (view) { view.stage.dispose(); view = null; }
+        if (view) { view.dispose(); view = null; }
       }
 
       function buildEditor(wrap) {

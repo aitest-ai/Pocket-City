@@ -16,7 +16,6 @@
 
 /* 試玩／放生物 */
 .cr-mode .seg__item { flex: none; }
-.cl-play.is-map .cl-head__hint { display: none; }
 .cr-map {
   position: absolute; inset: 0; z-index: 4; display: grid; grid-template-rows: auto 1fr auto auto; gap: 8px;
   padding: 10px 12px; background: var(--hull-100);
@@ -68,3 +67,5 @@
 .cr-model .cr-thumb { width: 64px; height: 64px; }
 .cr-model[aria-checked="true"] { border-color: var(--ink-900); background: var(--sun); box-shadow: 0 2px 0 rgba(27, 32, 64, .25); }
 @media (max-width: 720px) { .cr-form { grid-template-columns: 1fr; } }
+/* 有「遊戲／放生物」切換時，左邊的「試玩」標題就不重複了 */
+.cl-play.has-mode .cl-head__title, .cl-play.has-mode .cl-head__hint { display: none; }

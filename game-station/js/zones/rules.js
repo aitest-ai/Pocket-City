@@ -41,7 +41,7 @@
           if (s.rules === 'blocks') return;
           var lines = ['從現在起，分數、生命、過關都由你的規則決定。', '碰到寶物要不要加分？怎樣才算過關？你來寫。'];
           if (s.controls !== 'blocks') lines.push('主角的移動也會一起改成聽積木。如果主角不會動，先寫「當按住 → 鍵」和「往右走」。');
-          L.introCard({
+          lab.modals.push(L.introCard({
             title: '你來訂遊戲規則', icon: 'flag', lines: lines,
             onYes: function () {
               var both = s.controls !== 'blocks';
@@ -50,7 +50,7 @@
               lab.changed();
               ui.toast(both ? '規則和移動都聽你的積木了' : '規則現在聽你的積木了', { kind: 'good' });
             }
-          });
+          }));
         },
         side: function (lab) {
           var side = lab.shell.side;
