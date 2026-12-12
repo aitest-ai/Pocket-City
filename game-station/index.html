@@ -10,6 +10,8 @@
   <link rel="preload" href="vendor/fonts/huninn.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/engine.css">
+  <link rel="stylesheet" href="css/world.css">
   <style>
     #splash { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: #141a3a; color: #fff9ee; transition: opacity .35s; }
     #splash.is-out { opacity: 0; pointer-events: none; }
@@ -27,9 +29,17 @@
   <script src="js/ui.js"></script>
   <script src="js/data.js"></script>
   <!-- engine -->
+  <script src="js/engine/game.js"></script>
+  <script src="js/engine/voxel.js"></script>
+  <script src="js/engine/sfx.js"></script>
+  <script src="js/engine/script.js"></script>
+  <script src="js/engine/runtime.js"></script>
+  <script src="js/engine/analyze.js"></script>
+  <script src="js/engine/blocks.js"></script>
   <script src="js/command.js"></script>
   <script src="js/admin.js"></script>
   <!-- world -->
+  <script src="js/world.js"></script>
   <!-- zones -->
   <script src="js/main.js"></script>
 </body>

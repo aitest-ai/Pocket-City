@@ -1,0 +1,54 @@
+/* engine.css — 擁有者：engine
+ * 遊戲執行期的 HUD（分數列、對話框、大字、標題與結束畫面）。容器要是 position: relative。 */
+.rt-hud { position: absolute; inset: 0; pointer-events: none; overflow: hidden; font-family: var(--font); z-index: 2; }
+.rt-bar { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.rt-stat {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px;
+  background: rgba(255, 249, 238, .92); border: 2px solid var(--ink-900); border-radius: 99px;
+  font-size: var(--fs-sm); color: var(--ink-900); box-shadow: 0 2px 0 rgba(27, 32, 64, .25);
+}
+.rt-stat .icon { color: #c98a00; }
+.rt-stat--life .icon { color: #e0426e; }
+.rt-hint {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); max-width: 90%;
+  padding: 8px 16px; border-radius: 14px; background: rgba(27, 32, 64, .78); color: var(--hull-50);
+  font-size: var(--fs-sm); text-align: center;
+}
+.rt-hint:empty { display: none; }
+.rt-center {
+  position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%) scale(.9); opacity: 0;
+  padding: 10px 26px; border-radius: 18px; background: rgba(255, 249, 238, .95); border: 2px solid var(--ink-900);
+  font-size: var(--fs-xl); color: var(--ink-900); white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis;
+  transition: opacity .2s, transform .25s var(--ease);
+}
+.rt-center.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.rt-bubbles { position: absolute; inset: 0; }
+.rt-say {
+  position: absolute; transform: translate(-50%, -100%); max-width: 220px;
+  padding: 6px 12px; border-radius: 14px; background: var(--hull-0); border: 2px solid var(--ink-900);
+  font-size: var(--fs-sm); color: var(--ink-900); white-space: normal; text-align: center;
+}
+.rt-say::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--ink-900); }
+.rt-overlay { position: absolute; inset: 0; display: none; place-items: center; background: rgba(14, 18, 44, .45); pointer-events: auto; cursor: pointer; }
+.rt-overlay.is-on { display: grid; }
+.rt-card {
+  display: grid; gap: 6px; justify-items: center; text-align: center; padding: 22px 34px;
+  background: rgba(20, 26, 58, .88); border: 2px solid var(--hull-50); border-radius: 22px; color: var(--hull-50);
+  max-width: 86%; animation: pop .3s var(--ease);
+}
+.rt-title { font-size: var(--fs-2xl); color: var(--sun); text-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
+.rt-overlay--lost .rt-title { color: var(--hull-50); }
+.rt-sub { font-size: var(--fs-lg); }
+.rt-press { margin-top: 8px; font-size: var(--fs-sm); color: var(--ink-300); animation: blink 1.6s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .45; } }
+
+/* 舞台容器的共用樣式 */
+.game-view { position: relative; width: 100%; height: 100%; background: var(--space-900); }
+.game-view canvas:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+
+/* Blockly 跟設計系統對齊 */
+.blocks-view { position: absolute; inset: 0; }
+.blocklyToolboxDiv { border-right: 2px solid var(--ink-900); padding-top: 6px; }
+.blocklyTreeRow { min-height: 40px; border-radius: 0 12px 12px 0; margin: 2px 6px 2px 0 !important; }
+.blocklyTreeLabel { font-family: var(--font) !important; font-size: var(--fs-sm) !important; }
+.blocklyTreeIcon { display: none; }

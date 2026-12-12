@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <title>引擎測試頁</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/engine.css">
+  <style>
+    body { overflow: auto; background: var(--hull-100); }
+    .lab { display: grid; grid-template-columns: 1fr 360px; gap: 12px; height: 100vh; padding: 12px; }
+    .game-view { border: var(--bd); border-radius: var(--r-md); overflow: hidden; }
+    .side { display: grid; gap: 12px; align-content: start; overflow: auto; }
+    .blk { position: relative; height: 320px; border: var(--bd); border-radius: var(--r-md); overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div class="lab">
+    <div id="view" class="game-view"></div>
+    <div class="side" id="side"></div>
+  </div>
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/icons.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/engine/game.js"></script>
+  <script src="../js/engine/voxel.js"></script>
+  <script src="../js/engine/sfx.js"></script>
+  <script src="../js/engine/script.js"></script>
+  <script src="../js/engine/runtime.js"></script>
+  <script src="../js/engine/analyze.js"></script>
+  <script src="../js/engine/blocks.js"></script>
+  <script>
+    // 引擎測試頁：網址 ?t=demo|collect|platform|dodge|maze，&blocks=1 用積木操作
+    App.boot({ router: false });
+    var qs = new URLSearchParams(location.search);
+    var game = Engine.game.blank(qs.get('t') || 'demo');
+    var ui = App.ui, side = document.getElementById('side');
+    if (qs.get('blocks')) {
+      game.settings.controls = 'blocks';
+      var mv = function (key, dir) { return { hat: 'sg_key_hold', fields: { KEY: key }, body: [{ type: 'sg_move', fields: { DIR: dir, SPEED: 5 } }] }; };
+      game.program = Engine.blocks.build([mv('right', 'r'), mv('left', 'l'), mv('up', 'f'), mv('down', 'b'),
+        { hat: 'sg_key_press', fields: { KEY: 'space' }, body: [{ type: 'sg_jump', fields: { POWER: 9 } }] },
+        { hat: 'sg_start', body: [{ type: 'sg_say', fields: { TEXT: '出發！' } }] }]);
+    }
+    var st = App.stage.create(document.getElementById('view'));
+    var rt = Engine.run(st, game, { hud: document.getElementById('view'), title: !!qs.get('title') });
+    window.rt = rt; window.game = game;
+    rt.start();
+    var an = Engine.analyze(game);
+    side.appendChild(ui.panel({ title: '分析器', icon: 'bulb', body: ui.analysis(an.items) }));
+    side.appendChild(ui.panel({ title: '參數', icon: 'chart', body: ui.el('pre', { text: JSON.stringify(an.params, null, 1), style: { fontSize: '12px', margin: 0 } }) }));
+    var img = ui.el('img', { alt: '', style: { width: '100%' } });
+    Engine.voxel.gameThumb(game).then(function (u) { img.src = u; });
+    side.appendChild(ui.panel({ title: '縮圖', icon: 'camera', body: img }));
+    if (qs.get('editor')) {
+      var box = ui.el('div', { class: 'blk' });
+      side.appendChild(box);
+      App.need('blockly').then(function () {
+        window.ed = Engine.blocks.mount(box, { target: 'hero', unlock: 7, value: game.program, onChange: function (json) { game.program = json; } });
+        rt.on('script', function (id) { window.ed.flash(id); });
+      });
+    }
+  </script>
+</body>
+</html>
