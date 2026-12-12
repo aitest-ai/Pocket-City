@@ -216,7 +216,7 @@
       level: { size: SIZE.slice(), blocks: '', spawn: [3, 2, 10], things: [] },
       program: null,
       look: { sky: 'nebula', sfx: {}, particles: {}, music: 'none', title: { text: '', sub: '', color: '#ffc93c' } },
-      notes: [], feedback: [], tour: '', versions: []
+      notes: [], feedback: [], tour: '', versions: [], launchedAt: 0, author: ''
     };
   }
 
@@ -371,6 +371,8 @@
     g.feedback = list(src.feedback, 50, function (f) { return { ts: num(f.ts, 0, 9e15, 0), from: str(f.from, 16), like: str(f.like, 200), wish: str(f.wish, 200) }; });
     g.versions = list(src.versions, 20, function (v) { return { ts: num(v.ts, 0, 9e15, 0), note: str(v.note, 200) }; });
     g.tour = str(src.tour, 600);
+    g.launchedAt = num(src.launchedAt, 0, 9e15, 0);
+    g.author = str(src.author, 16);
     return g;
   }
 

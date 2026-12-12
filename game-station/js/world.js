@@ -1081,8 +1081,9 @@
 
       st.onFrame(function (dt, t) {
         var calm = App.reduceMotion();
-        // 鏡頭的前方（地面上）
-        var fx = -camOff.x, fz = -camOff.z, fl = Math.hypot(fx, fz) || 1;
+        // 鏡頭的前方（地面上）：用真正的鏡頭位置；鏡頭貼著牆、離主角太近時改用牽繩方向。
+        var fx = pos.x - camera.position.x, fz = pos.z - camera.position.z, fl = Math.hypot(fx, fz);
+        if (camFirst || fl < 1.5) { fx = -camOff.x; fz = -camOff.z; fl = Math.hypot(fx, fz) || 1; }
         fx /= fl; fz /= fl;
         var rx = -fz, rz = fx;   // 鏡頭的右手邊
         var ix = 0, iz = 0;
@@ -1107,8 +1108,11 @@
         var k = 1 - Math.exp(-dt * 12);
         vel.x += (ix * SPEED - vel.x) * k;
         vel.z += (iz * SPEED - vel.z) * k;
+        var px0 = pos.x, pz0 = pos.z;
         pos.x += vel.x * dt; pos.z += vel.z * dt;
         collide(pos);
+        // 牽繩：主角走開時，虛擬鏡頭留在原地被拉著走（所以側走時鏡頭會慢慢繞過去）。
+        camOff.x -= pos.x - px0; camOff.z -= pos.z - pz0;
         var speed = Math.hypot(vel.x, vel.z);
         if (speed > 0.3) heading = angleLerp(heading, Math.atan2(vel.x, vel.z), 1 - Math.exp(-dt * 12));
         player.position.copy(pos);
@@ -1135,15 +1139,16 @@
         var ol = camOff.length() || 1;
         camOff.multiplyScalar(CAM_DIST / ol);
         want.set(pos.x + camOff.x, CAM_H, pos.z + camOff.z);
+        // 虛擬鏡頭可以在牆外；真正的鏡頭被擋在牆內（不回寫 camOff，否則貼牆時方向會越轉越偏）。
         keepInside(want, APO - 0.6);
-        camOff.set(want.x - pos.x, 0, want.z - pos.z);
-        if (camOff.lengthSq() < 0.5) camOff.set(fx * -CAM_DIST, 0, fz * -CAM_DIST);
-        var short = CAM_DIST - Math.hypot(camOff.x, camOff.z);
+        var hd = Math.hypot(want.x - pos.x, want.z - pos.z), short = CAM_DIST - hd;
         // 鏡頭經過控制台上方時抬高，才不會被全像投影和標籤擋住。
         var wr = Math.hypot(want.x, want.z);
-        want.y = CAM_H + Math.max(0, short) * 0.25 + Math.max(0, 3.8 - wr) / 3.8 * 2.4;
+        // 貼牆時鏡頭離主角近，就跟著放低，變成越過肩膀往大廳看，而不是從正上方往下看。
+        want.y = Math.max(2.7, CAM_H * hd / CAM_DIST + 0.9 * (short / CAM_DIST)) + Math.max(0, 3.8 - wr) / 3.8 * 2.4;
         if (!calm && speed > 0.5) want.y += Math.sin(walkPhase * 2) * 0.035 * sw;
-        tmp.set(pos.x - camOff.x / CAM_DIST * 1.6, 1.3, pos.z - camOff.z / CAM_DIST * 1.6);
+        var ahead = 1.6 + Math.max(0, short) * 0.5;
+        tmp.set(pos.x - camOff.x / CAM_DIST * ahead, 1.3, pos.z - camOff.z / CAM_DIST * ahead);
         if (camFirst) { camPos.copy(want); look.copy(tmp); camFirst = false; }
         else {
           var ck = 1 - Math.exp(-dt * 6);
@@ -1191,7 +1196,6 @@
         o.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
       }
 
-      window.__wd = { pos: pos, camOff: camOff, keys: function(){return keys;} };
       st.start();
 
       return function cleanup() {

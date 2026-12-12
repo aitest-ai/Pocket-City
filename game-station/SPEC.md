@@ -263,7 +263,9 @@ Game = {
            things: [ { id, type: 'gem'|'goal'|'spring'|'checkpoint'|'creature'|'prop', pos: [x, y, z], rot: 0..3, kind?, model? } ] },
   program: BlocklyJSON | null,     // 主角程式（一個工作區）
   look: { sky, sfx: { [event]: soundName }, particles: { [event]: effectName }, music, title: { text, sub, color } },
-  notes: [ { ts, text } ], feedback: [ { ts, from, like, wish } ], versions: [ { ts, note } ], tour: ''
+  notes: [ { ts, text } ], feedback: [ { ts, from, like, wish } ], versions: [ { ts, note } ], tour: '',
+  launchedAt: 0,    // 在星系展覽廳發射的時間
+  author: ''        // 分享時寫入作者暱稱；匯入別人的遊戲時保留
 }
 ```
 - 座標：x 右、y 上、z 朝鏡頭（「前」＝ -z，畫面上方）。一格 = 1。物件的 `pos` 是它所在的「空氣格」（站在 y-1 的方塊上）。
