@@ -529,6 +529,7 @@
           } else heroEvent(function (s) { return s.event === 'touch' && s.thing === 'gem'; }, { touched: o });
           break;
         case 'goal':
+          if (!R.stats.reachedGoal) emit('goal', {});
           R.stats.reachedGoal = true;
           if (auto) {
             if (game.settings.win === 'goal' || game.settings.win === 'any') win();

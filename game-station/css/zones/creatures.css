@@ -1,1 +1,70 @@
-/* zones/creatures.css — 施工中 */
+/* zones/creatures.css — 擁有者：zones-code
+ * 第 6 艙：編輯對象分頁、生物清單、新生物對話框、俯視地圖。共用的程式實驗室樣式在 motion.css。 */
+.cr-thumb { width: 32px; height: 32px; border-radius: 8px; flex: none; background: var(--space-700); object-fit: contain; }
+
+/* 寫誰的程式 */
+.cr-who { display: flex; gap: 6px; min-width: 0; overflow-x: auto; padding: 2px; }
+.cr-tab {
+  --c: var(--coral);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 2px 12px 2px 4px; flex: none;
+  border: 2px solid var(--ink-300); border-radius: 12px; background: var(--hull-0); font-size: var(--fs-sm); white-space: nowrap;
+}
+.cr-tab .icon { margin-left: 6px; }
+.cr-tab .cr-thumb { width: 30px; height: 30px; }
+.cr-tab:hover { border-color: var(--ink-700); }
+.cr-tab.is-on { border-color: var(--ink-900); background: var(--sun); box-shadow: 0 2px 0 rgba(27, 32, 64, .25); }
+
+/* 試玩／放生物 */
+.cr-mode .seg__item { flex: none; }
+.cl-play.is-map .cl-head__hint { display: none; }
+.cr-map {
+  position: absolute; inset: 0; z-index: 4; display: grid; grid-template-rows: auto 1fr auto auto; gap: 8px;
+  padding: 10px 12px; background: var(--hull-100);
+}
+.cr-map[hidden] { display: none; }
+.cr-map__top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cr-map__top strong { font-weight: 400; font-size: var(--fs-sm); white-space: nowrap; }
+.cr-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px; min-width: 0; }
+.cr-chip {
+  --c: var(--coral);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 3px 12px 3px 4px; flex: none;
+  border: 2px solid var(--ink-300); border-radius: 12px; background: var(--hull-0); font-size: var(--fs-sm);
+}
+.cr-chip[aria-checked="true"] { border-color: var(--ink-900); background: var(--c); box-shadow: 0 2px 0 rgba(27, 32, 64, .25); }
+.cr-map__body { display: grid; place-items: center; min-height: 0; overflow: hidden; }
+.cr-map__canvas { border: var(--bd); border-radius: 6px; cursor: crosshair; box-shadow: var(--press); }
+.cr-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-xs); color: var(--ink-700); align-items: center; }
+.cr-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.cr-legend__hint { color: var(--ink-500); }
+.cr-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink-900); }
+.cr-dot--spawn { background: var(--coral); }
+.cr-dot--goal { background: var(--mint); }
+.cr-dot--gem { background: var(--sun); border-radius: 2px; transform: rotate(45deg) scale(.85); }
+.cr-dot--enemy { background: #ff7a59; }
+.cr-dot--friend { background: #3ecfa4; }
+.cr-map__note { font-size: var(--fs-sm); color: var(--ink-700); min-height: 1.4em; }
+
+/* 生物清單 */
+.cr-kinds { display: grid; gap: 8px; }
+.cr-kind {
+  --c: var(--coral);
+  display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; padding: 8px;
+  border: var(--bd); border-left: 8px solid var(--c); border-radius: var(--r-sm); background: var(--hull-0);
+}
+.cr-kind .cr-thumb { width: 44px; height: 44px; }
+.cr-kind__body { display: grid; gap: 2px; min-width: 0; }
+.cr-kind__body strong { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-kind__meta { font-size: var(--fs-xs); color: var(--ink-500); }
+.cr-kind__tools { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; }
+
+/* 新生物對話框 */
+.cr-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.cr-form__col { display: grid; gap: 12px; align-content: start; }
+.cr-models { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: 280px; overflow-y: auto; padding: 2px; }
+.cr-model {
+  display: grid; justify-items: center; gap: 4px; padding: 8px 6px; min-height: 44px;
+  border: 2px solid var(--ink-300); border-radius: var(--r-sm); background: var(--hull-0); font-size: var(--fs-sm);
+}
+.cr-model .cr-thumb { width: 64px; height: 64px; }
+.cr-model[aria-checked="true"] { border-color: var(--ink-900); background: var(--sun); box-shadow: 0 2px 0 rgba(27, 32, 64, .25); }
+@media (max-width: 720px) { .cr-form { grid-template-columns: 1fr; } }

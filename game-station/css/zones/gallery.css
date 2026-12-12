@@ -1,1 +1,89 @@
-/* zones/gallery.css — 施工中 */
+/* zones/gallery.css — 擁有者：zone-gallery（第 9 艙：星系展覽廳）
+ * 星系舞台、星球資料、分享碼、證書（含只印證書的列印樣式）。 */
+.gl-space { position: absolute; inset: 0; background: #0d1230; }
+.gl-hint {
+  position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 3; pointer-events: none;
+  display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px;
+  background: rgba(255, 249, 238, .92); border: 2px solid var(--ink-900); font-size: var(--fs-sm);
+}
+
+.gl-info { display: grid; gap: 8px; }
+.gl-info__thumb { aspect-ratio: 16 / 10; border: var(--bd); border-radius: var(--r-sm); overflow: hidden; background: var(--space-800); }
+.gl-info__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.gl-info__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gl-info__title { font-weight: 400; font-size: var(--fs-lg); line-height: 1.3; overflow-wrap: anywhere; }
+.gl-info__tour { font-size: var(--fs-sm); color: var(--ink-700); padding: 8px 10px; border-radius: var(--r-sm); background: var(--hull-100); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow-y: auto; }
+.gl-info__meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: var(--fs-sm); color: var(--ink-700); }
+.gl-info__meta > span { display: inline-flex; align-items: center; gap: 4px; }
+
+.gl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gl-share { display: grid; gap: 8px; }
+.gl-share:empty { display: none; }
+.gl-code { font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-xs); line-height: 1.4; word-break: break-all; resize: none; background: var(--hull-100); }
+.gl-share__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gl-certbox { display: grid; gap: 10px; justify-items: start; }
+.gl-note { font-size: var(--fs-md); color: var(--ink-700); }
+.modal__body > p.gl-note { font-size: var(--fs-md); }
+.gl-msg { min-height: 1.4em; color: #9a5a00; font-size: var(--fs-sm); }
+.gl-cert-img { width: 100%; height: auto; border: var(--bd); border-radius: var(--r-sm); }
+
+/* 登陸別人的星球 */
+.gl-visit { position: absolute; inset: 0; }
+.gl-visit__bar {
+  position: absolute; left: 12px; bottom: 12px; z-index: 4;
+  display: flex; align-items: center; gap: 12px; max-width: calc(100% - 24px);
+  padding: 6px 6px 6px 14px; border: var(--bd); border-radius: var(--r-lg); background: var(--hull-50); box-shadow: var(--press);
+}
+.gl-visit__text { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gl-visit__text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zone-shell:has(.gl-visit) .guide { display: none; }
+
+/* ───────── 證書 ───────── */
+.gl-cert-modal { width: min(940px, 100%); }
+.gl-cert {
+  aspect-ratio: 1.414 / 1; width: min(100%, calc((100vh - 230px) * 1.414)); justify-self: center; padding: 14px; border-radius: 20px;
+  background:
+    radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 82% 12%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 92% 78%, #ffe9a8 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 6% 86%, #fff 50%, transparent 51%),
+    var(--space-900);
+  border: var(--bd);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.gl-cert__inner {
+  position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .3em; padding: 2.2em 2em 1.6em; text-align: center; container-type: inline-size;
+  background: var(--hull-50); border: 3px solid var(--ink-900); border-radius: 16px;
+  outline: 2px dashed #7c8cff; outline-offset: -14px;
+}
+.gl-cert__seal { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--coral); border: 3px solid var(--ink-900); color: var(--hull-50); }
+.gl-cert__kicker { color: var(--ink-500); letter-spacing: .3em; font-size: var(--fs-sm); }
+.gl-cert__title { font-size: clamp(1.6rem, 6cqi, 2.8rem); letter-spacing: .12em; }
+.gl-cert__to { color: var(--ink-500); margin-top: .4em; }
+.gl-cert__nick { font-size: clamp(1.8rem, 7cqi, 3.2rem); line-height: 1.2; padding: 0 .6em .1em; border-bottom: 6px solid var(--sun); max-width: 90%; overflow-wrap: anywhere; }
+.gl-cert__body { font-size: var(--fs-lg); color: var(--ink-700); margin-top: .5em; }
+.gl-cert__game { font-weight: 400; color: var(--ink-900); }
+.gl-cert__cheer { color: var(--ink-500); max-width: 32em; }
+.gl-cert__stamprow { display: grid; justify-items: center; gap: 4px; margin-top: .4em; }
+.gl-cert__stamps { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.gl-stamp { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--ink-300); background: var(--hull-200); color: var(--ink-300); }
+.gl-stamp.is-on { background: var(--mint); border-color: var(--ink-900); color: var(--ink-900); }
+.gl-cert__count { font-size: var(--fs-sm); color: var(--ink-700); }
+.gl-cert__foot { align-self: stretch; margin-top: .9em; padding: 0 .4em; display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--ink-500); }
+.gl-cert__sign { padding-top: 2px; border-top: 1.5px solid var(--ink-500); }
+
+/* 列印：只印證書 */
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  html.gl-printing, html.gl-printing body { height: auto; overflow: visible; background: #fff; }
+  html.gl-printing body > *:not(.ui-layer) { display: none !important; }
+  html.gl-printing .ui-layer { position: static; }
+  html.gl-printing .modal-back:not(.gl-print-back) { display: none !important; }
+  html.gl-printing .gl-print-back { position: static; display: block; padding: 0; background: none; animation: none; }
+  html.gl-printing .gl-print-back .modal { width: 100%; max-height: none; border: 0; box-shadow: none; background: none; animation: none; }
+  html.gl-printing .gl-print-back .modal__head,
+  html.gl-printing .gl-print-back .modal__actions { display: none !important; }
+  html.gl-printing .gl-print-back .modal__body { padding: 0; overflow: visible; }
+  html.gl-printing .gl-cert { width: 100%; max-height: 190mm; aspect-ratio: auto; height: 190mm; break-inside: avoid; }
+}

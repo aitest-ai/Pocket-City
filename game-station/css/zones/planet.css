@@ -1,1 +1,109 @@
-/* zones/planet.css — 施工中 */
+/* zones/planet.css — 擁有者：planet（第 3 艙）
+ * 星球建造艙：選類型、關卡編輯器（3D 舞台上的提示與按鈕）、側欄調色盤、探測橫條。 */
+
+/* ───────── 選類型 ───────── */
+.pl-pick-wrap { position: absolute; inset: 0; overflow-y: auto; display: grid; place-items: center; padding: 24px 24px 24px 352px; }
+.pl-pick { width: min(720px, 100%); padding: 22px; display: grid; gap: 18px; }
+.pl-pick__head { display: flex; gap: 14px; align-items: center; }
+.pl-pick__bot { display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 18px; background: var(--zone); border: var(--bd); box-shadow: var(--press); }
+.pl-pick__title { font-size: var(--fs-xl); }
+.pl-pick__text { color: var(--ink-700); }
+.pl-pick__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pl-pick__grid .card__icon { height: 72px; }
+.pl-pick__foot { display: flex; justify-content: flex-end; }
+@media (max-width: 1099px) {
+  .pl-pick-wrap { padding: 16px 16px 16px 316px; }
+}
+
+/* ───────── 側欄 ───────── */
+.pl-hint { font-size: var(--fs-sm); color: var(--ink-700); }
+.pl-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pl-kind { display: flex; gap: 10px; align-items: center; }
+.pl-kind__ic { --c: var(--sky); display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; background: var(--c); border: var(--bd); }
+.pl-title { display: block; font-size: var(--fs-lg); font-weight: 400; line-height: 1.25; word-break: break-all; }
+.pl-kind__sub { font-size: var(--fs-sm); color: var(--ink-500); }
+
+.pl-types { display: grid; gap: 8px; font-size: var(--fs-sm); }
+.pl-types li { display: flex; gap: 8px; align-items: flex-start; }
+.pl-types strong { font-weight: 400; }
+.pl-types__ic { --c: var(--sky); display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 9px; background: var(--c); border: 1.5px solid var(--ink-900); }
+
+/* 方塊調色盤 */
+.pl-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pl-blk, .pl-thing, .pl-wide, .pl-prop {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px;
+  border: 2px solid var(--ink-900); border-radius: var(--r-sm); background: var(--hull-0);
+  box-shadow: 0 3px 0 rgba(27, 32, 64, .22); text-align: left; font-size: var(--fs-sm);
+  transition: transform var(--dur) var(--ease), background var(--dur);
+}
+.pl-blk:hover, .pl-thing:hover, .pl-wide:hover, .pl-prop:hover { transform: translateY(-1px); background: var(--hull-100); }
+.pl-blk.is-on, .pl-thing.is-on, .pl-wide.is-on, .pl-prop.is-on {
+  background: #fff1c2; box-shadow: inset 0 0 0 2px var(--sun), 0 1px 0 rgba(27, 32, 64, .22); transform: translateY(2px);
+}
+.pl-blk__sw {
+  width: 26px; height: 26px; flex: none; border-radius: 7px; border: 1.5px solid var(--ink-900);
+  background: linear-gradient(180deg, var(--top) 0 45%, var(--side) 45% 100%);
+}
+.pl-blk__name { flex: 1; min-width: 0; white-space: nowrap; }
+.pl-blk__note { font-size: .72rem; padding: 0 6px; border-radius: 99px; border: 1.5px solid var(--ink-900); white-space: nowrap; line-height: 1.5; }
+.pl-blk__note--lava { background: #ffd9cf; }
+.pl-blk__note--ice { background: #d5ecff; }
+.pl-wide { width: 100%; justify-content: flex-start; font-size: var(--fs-md); }
+.pl-wide__note { margin-left: auto; font-size: var(--fs-xs); color: var(--ink-500); }
+
+/* 物件 */
+.pl-things { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pl-thing { --c: var(--sky); }
+.pl-thing__ic { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--c); border: 1.5px solid var(--ink-900); }
+.pl-thing__text { display: grid; line-height: 1.25; min-width: 0; }
+.pl-thing__note { font-size: .72rem; color: var(--ink-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-props-wrap { display: grid; gap: 6px; padding: 8px; border-radius: var(--r-sm); background: var(--hull-100); }
+.pl-props { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pl-prop { flex-direction: column; gap: 2px; padding: 4px 2px; font-size: .72rem; justify-content: center; text-align: center; }
+.pl-prop img { width: 40px; height: 40px; border-radius: 6px; background: var(--space-700); }
+.pl-prop span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 報告 */
+.pl-phys { font-size: var(--fs-sm); padding: 8px 10px; border-radius: 10px; background: #d5ecff; }
+.pl-counts { display: grid; gap: 4px; font-size: var(--fs-sm); }
+.pl-counts li { display: flex; gap: 8px; align-items: center; }
+.pl-report { display: grid; gap: 8px; }
+
+/* ───────── 3D 編輯舞台 ───────── */
+.pl-stage { position: absolute; inset: 0; }
+.pl-canvas { cursor: crosshair; }
+.pl-tips {
+  position: absolute; top: 10px; left: 10px; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 20px);
+  pointer-events: none;
+}
+.pl-tips span {
+  display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 99px;
+  background: rgba(255, 249, 238, .9); border: 1.5px solid var(--ink-900); font-size: var(--fs-xs);
+}
+.pl-tips b { font-weight: 400; padding: 0 6px; border-radius: 6px; background: var(--sun); }
+.pl-coord {
+  position: absolute; top: 48px; left: 10px; z-index: 3; pointer-events: none;
+  padding: 4px 12px; border-radius: 99px; background: rgba(27, 32, 64, .82); color: var(--hull-50);
+  font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
+}
+.pl-cam {
+  position: absolute; right: 12px; bottom: 12px; z-index: 3; display: flex; gap: 6px;
+  padding: 6px; border-radius: var(--r-md); background: rgba(255, 249, 238, .85); border: 2px solid var(--ink-900);
+}
+.pl-flip .icon { transform: scaleX(-1); }
+
+/* ───────── 探測 ───────── */
+.pl-scout-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.pl-scout {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; flex: none;
+  background: #c9f4e5; border-bottom: var(--bd); font-size: var(--fs-md);
+}
+.pl-scout__ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--mint); border: 2px solid var(--ink-900); flex: none; }
+.pl-scout__text { flex: 1; min-width: 0; }
+.pl-scout__text kbd { height: 26px; min-width: 26px; font-size: var(--fs-xs); }
+.pl-scout-view { position: relative; flex: 1; min-height: 0; }
+@media (max-width: 1099px) {
+  /* 右上角有側欄的開關按鈕，探測橫條的按鈕要讓開 */
+  .pl-scout { padding-right: 68px; }
+  .pl-scout__text { font-size: var(--fs-sm); }
+}

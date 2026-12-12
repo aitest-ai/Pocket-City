@@ -23,11 +23,17 @@
   // core 的錯誤訊息大多已是中文；萬一是瀏覽器的英文訊息，換成孩子看得懂的話。
   function friendlyError(e) {
     var m = (e && e.message) || '';
-    return /[一-鿿]/.test(m) ? m : '這段分享碼讀不出來。請確認有從 SGSG1: 開始，整段複製到最後一個字。';
+    if (!/[一-鿿]/.test(m)) return '這段分享碼讀不出來。請確認有從 SGSG1: 開始，整段複製到最後一個字。';
+    // core 的訊息是給整份存檔用的，這裡換成「分享碼」的說法
+    return m.replace(/製造站的存檔/g, '製造站的分享碼').replace(/存檔文字/g, '分享碼');
   }
 
   // 把分享碼存成自己倉庫裡的一款遊戲（不改變目前正在做的遊戲）。gallery 也用同樣的規則。
   function importShared(text) {
+    var t = String(text || '').replace(/\s+/g, '');
+    if (t.indexOf(App.backup.PREFIX) === 0) {
+      return Promise.reject(new Error('這是整份存檔，不是遊戲的分享碼。請到星系展覽廳產生 SGSG1: 開頭的分享碼。'));
+    }
     return App.backup.gameFromText(text).then(function (pack) {
       Object.keys(pack.models).forEach(function (k) { App.models.put(pack.models[k]); });
       var g = pack.game;

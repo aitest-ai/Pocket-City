@@ -127,11 +127,10 @@
     lab.view = view;
     view.rt.on('script', function (id) { if (lab.editor) lab.editor.flash(id); });
     lab.play = function () {
-      ui.sfx('tap');
       if (view.rt.state.status === 'playing') view.restart(); else view.play();
       view.rt.focus();
     };
-    var playBtn = ui.button({ label: '試玩', icon: 'play', kind: 'primary', size: 'sm', onClick: lab.play });
+    var playBtn = ui.button({ label: '試玩', icon: 'play', kind: 'primary', size: 'sm', onClick: function () { lab.play(); } });
     playBtn.classList.add('cl-playbtn');
     playHead.appendChild(el('div', { class: 'cl-head__title' }, ui.icon('gamepad', 20), el('span', { text: '試玩' })));
     playHead.appendChild(el('span', { class: 'cl-head__hint', text: '點一下畫面，再按鍵盤' }));
@@ -265,10 +264,12 @@
 
     if (cfg.intro) cfg.intro(lab);
     lab.refresh();
+    App.codeLab.active = lab;   // 給整合測試與老師除錯看現在的實驗室；離開時清掉
     shell.setStatus('');
 
     return function () {
       alive = false;
+      if (App.codeLab.active === lab) App.codeLab.active = null;
       clearInterval(poll);
       mq.removeEventListener('change', placeGuide);
       if (lab.editor) {

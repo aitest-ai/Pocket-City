@@ -300,7 +300,7 @@ rt.play() .pause() .resume() .reset() .reload(game, autoplay) .dispose() .focus(
 rt.state  // { status: 'ready'|'playing'|'paused'|'won'|'lost', score, lives, time, gemsTotal, gemsLeft }
 rt.stats  // { jumps, falls, hurts, gems, playTime, maxHeight, reachedGoal, scripts }
 rt.hero() rt.grid()
-rt.on(evt, fn) // 'start' 'win' 'lose' 'gem' 'hurt' 'var' 'say' 'script'(blockId) 'reset'
+rt.on(evt, fn) // 'start' 'win' 'lose' 'gem' 'goal'(first touch) 'hurt' 'var' 'say' 'script'(blockId) 'reset'
 ```
 - `hud` 容器要 `position: relative`（用 class `game-view`），HUD 會疊在上面；舞台 canvas 也放在同一個容器。
 - 鍵盤只在舞台 canvas（或 `keyTarget`）有焦點時作用；點畫面會自動取得焦點。`keysAlways: true` 時只要不是在輸入框都會作用。

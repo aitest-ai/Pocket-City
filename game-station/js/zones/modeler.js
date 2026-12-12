@@ -35,6 +35,8 @@
     var m = Engine.voxel.blank(kind || src.kind);
     var size = [Math.max(m.size[0], sg.W), Math.max(m.size[1], sg.H), Math.max(m.size[2], sg.D)];
     var pal = src.palette.slice();
+    // 遊戲裡的內建太空人會穿孩子報到時選的太空衣顏色；複製時也穿上，看起來才是「自己的」
+    if (name === 'astronaut' && App.state.profile.suit) pal[1] = App.state.profile.suit;
     m.palette.forEach(function (c) { if (pal.length < 10 && pal.indexOf(c) < 0) pal.push(c); });
     var g = new Engine.level.Grid(size[0], size[1], size[2]);
     var ox = Math.floor((size[0] - sg.W) / 2);
@@ -168,6 +170,8 @@
       /* ───────── 3D 舞台 ───────── */
       var st = App.stage.create(view, { clear: '#1d2551', fov: 45, near: 0.1, far: 400 });
       var scene = st.scene, camera = st.camera;
+      // r128 的清除色不經過輸出編碼：直接給 sRGB 值，才會是設計稿上的夜空藍（gfx.color 轉線性後會變得很黑）
+      st.renderer.setClearColor(new THREE.Color('#26306a'), 1);
       scene.add(new THREE.HemisphereLight(App.gfx.color('#ffffff'), App.gfx.color('#8c93c4'), 0.75));
       var sun = new THREE.DirectionalLight(App.gfx.color('#ffffff'), 0.55);
       sun.position.set(4, 10, 6);
@@ -253,7 +257,7 @@
 
       // 地板、格線、範圍框、「正面」標示、鏡像中線：跟著尺寸重建
       var mirrorPlane = null;
-      function textSprite(text, color, bg) {
+      function textTexture(text, color, bg) {
         var c = document.createElement('canvas');
         c.width = 256; c.height = 96;
         var x = c.getContext('2d');
@@ -264,10 +268,7 @@
         x.font = '52px Huninn, sans-serif';
         x.textAlign = 'center'; x.textBaseline = 'middle';
         x.fillText(text, 128, 52);
-        var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: App.gfx.canvasTexture(c), depthTest: false, transparent: true }));
-        s.scale.set(2.4, 0.9, 1);
-        s.renderOrder = 10;
-        return s;
+        return App.gfx.canvasTexture(c);
       }
       function roundRect(x, l, t, w, h, r) {
         x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r);
@@ -302,8 +303,11 @@
         var am = new THREE.Mesh(ag, new THREE.MeshBasicMaterial({ color: App.gfx.color('#ffc93c'), side: THREE.DoubleSide }));
         am.position.set(0, 0.02, d / 2 + 0.4);
         helperGroup.add(am);
-        var label = textSprite('正面', '#1b2040', '#ffc93c');
-        label.position.set(0, 0.6, d / 2 + 2.6);
+        // 「正面」兩個字平貼在地上：從正面看是正的，繞到背後看就倒過來，也是一種提示
+        var label = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1), new THREE.MeshBasicMaterial({ map: textTexture('正面', '#1b2040', '#ffc93c'), transparent: true }));
+        label.rotation.x = -Math.PI / 2;
+        label.scale.setScalar(App.util.clamp(Math.max(w, d) / 8, 0.75, 1.4));
+        label.position.set(0, 0.02, d / 2 + 2.0 + label.scale.x * 0.65);
         helperGroup.add(label);
         // 鏡像中線
         mirrorPlane = new THREE.Group();
@@ -320,9 +324,11 @@
 
       /* ───────── 鏡頭 ───────── */
       function homeView() {
-        var big = Math.max(W(), H(), D());
-        camTarget.set(0, H() * 0.42, 0);
-        return new THREE.Vector3(big * 0.75, H() * 0.42 + big * 0.95, big * 1.75 + D() / 2);
+        // 依整個空間的對角線決定距離，大小不同的空間看起來都剛好
+        var r = Math.sqrt(W() * W() + H() * H() + D() * D()) / 2;
+        var dist = r / Math.sin(camera.fov * Math.PI / 360) * 1.1;
+        camTarget.set(0, H() * 0.32, 0);
+        return new THREE.Vector3(0.36, 0.42, 0.83).normalize().multiplyScalar(dist).add(camTarget);
       }
       function resetCam(animate) {
         var pos = homeView();
@@ -368,6 +374,12 @@
         }
         lastAz = az;
       }
+
+      // 左下角有「跟著做」面板：把畫面中心往右挪一點，模型才不會被蓋住
+      st.onResize(function (w, h) {
+        var dx = w > 700 ? Math.min(150, w * 0.13) : 0;
+        if (dx) camera.setViewOffset(w, h, -dx, 0, w, h); else camera.clearViewOffset();
+      });
 
       st.onFrame(function (dt) {
         if (spinAnim) {
@@ -809,7 +821,7 @@
           options: KINDS.map(function (k) { return { id: k.id, label: k.label, icon: k.icon }; }),
           onChange: function (id) { kind = id; fill(); } });
         fill();
-        dlg = ui.modal({ title: '新模型', icon: 'plus', wide: true, body: [seg.el, choices], actions: [{ label: '先不要' }] });
+        dlg = ui.modal({ title: '新模型', icon: 'plus', wide: true, body: [seg.el, choices], actions: [{ label: '先不要', kind: 'soft' }] });
       }
       function start(m) {
         loadModel(m);
@@ -869,7 +881,7 @@
           text = '先放一些方塊，才看得到它在遊戲裡的樣子。';
         }
         // 把整組放大，鏡頭不用動就看得清楚
-        previewGroup.scale.setScalar(Math.max(W(), H(), D()) / 4);
+        previewGroup.scale.setScalar(Math.max(W(), H(), D()) / 7);
         previewNote.textContent = text;
       }
       function setPreview(v) {
@@ -909,6 +921,10 @@
       var want = ctx.params && ctx.params.model && App.models.get(ctx.params.model);
       loadModel(want || lastModel() || blankModel('hero'));
       setTool('pen', true);
+      // 地上的「正面」用畫布寫字：字型還沒載好時，載好再畫一次
+      if (document.fonts && document.fonts.check && !document.fonts.check('52px Huninn')) {
+        document.fonts.load('52px Huninn').then(function () { if (!closed && grid) buildHelpers(); }).catch(function () { /* 用預設字型 */ });
+      }
       st.start();
 
       return function () {

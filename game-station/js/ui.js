@@ -69,7 +69,7 @@
       class: ['btn', 'btn--' + (o.kind || 'soft'), 'btn--' + (o.size || 'md'), o.block && 'btn--block', !o.label && 'btn--icon'],
       title: o.title || null,
       disabled: !!o.disabled,
-      attrs: { 'aria-label': !o.label ? (o.title || o.icon) : null }
+      attrs: { 'aria-label': o.label || o.title || o.icon }
     }, o.icon ? icon(o.icon, o.size === 'lg' ? 24 : o.size === 'sm' ? 16 : 20) : null, o.label ? el('span', { text: o.label }) : null);
     if (o.onClick) b.addEventListener('click', function (e) { sfx('tap'); o.onClick(e); });
     return b;

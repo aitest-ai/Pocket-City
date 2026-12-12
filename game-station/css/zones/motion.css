@@ -1,1 +1,68 @@
-/* zones/motion.css — 施工中 */
+/* zones/motion.css — 擁有者：zones-code
+ * 第 4 艙，以及第 4～6 艙共用的「程式實驗室」版面（.cl-*）。 */
+
+/* 左積木、右試玩、中間拖曳條 */
+.cl {
+  --cl-l: 50%;
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: calc(var(--cl-l) - 6px) 12px minmax(0, 1fr);
+  background: var(--hull-100);
+}
+.cl.is-dragging { cursor: col-resize; user-select: none; }
+.cl.is-dragging iframe, .cl.is-dragging canvas, .cl.is-dragging svg { pointer-events: none; }
+.cl-code, .cl-play { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.cl-head {
+  display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px;
+  background: var(--hull-50); border-bottom: var(--bd); min-width: 0;
+}
+.cl-play .cl-head { border-left: var(--bd); }
+.cl-code .cl-head { border-right: var(--bd); }
+.cl-code .cl-head:empty { display: none; }
+.cl-head__title { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-md); white-space: nowrap; }
+.cl-head__hint { flex: 1; min-width: 0; font-size: var(--fs-xs); color: var(--ink-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-head__tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.cl-blocks { position: relative; flex: 1; min-height: 0; border-right: var(--bd); background: var(--hull-50); }
+.cl-stage { position: relative; flex: 1; min-height: 0; border-left: var(--bd); overflow: hidden; }
+.cl-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-500); font-size: var(--fs-md); }
+
+.cl-drag {
+  position: relative; cursor: col-resize; background: var(--hull-200); touch-action: none;
+  display: grid; place-items: center;
+}
+.cl-drag span { width: 4px; height: 44px; border-radius: 4px; background: var(--ink-300); }
+.cl-drag:hover span, .cl-drag:focus-visible span, .cl.is-dragging .cl-drag span { background: var(--ink-700); }
+.cl-drag:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+
+/* 寬螢幕：「跟著做」放進工具欄，不蓋住積木區 */
+.zs-side > .guide { position: static; width: auto; max-height: none; box-shadow: var(--press); }
+/* 窄螢幕：「跟著做」浮在試玩區下面，工具欄開關不要擋到試玩按鈕 */
+@media (max-width: 1099px) {
+  .cl-shell > .guide { left: auto; right: 12px; width: 280px; }
+  .cl-head--play { padding-right: 64px; }
+  .cl-head__hint { display: none; }
+}
+
+/* 說明卡 */
+.cl-intro { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
+.cl-intro__bot { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: var(--zone, var(--sky)); border: var(--bd); }
+.cl-intro p { font-size: var(--fs-lg); color: var(--ink-700); line-height: 1.6; }
+.cl-intro p + p { margin-top: 8px; }
+.cl-lead { font-size: var(--fs-sm); line-height: 1.7; color: var(--ink-700); }
+.cl-status { font-size: var(--fs-sm); padding: 8px 10px; border-radius: 10px; background: #d5ecff; }
+.cl-note { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: #fff4d1; border: 1.5px solid var(--ink-900); font-size: var(--fs-sm); line-height: 1.6; }
+.cl-note .icon { flex: none; margin-top: 2px; }
+
+/* 積木的文字示意（小抄、食譜）：看起來像積木，但只是說明 */
+.cl-cheat { display: grid; gap: 12px; }
+.cl-cheat__item { display: grid; gap: 4px; }
+.cl-cheat__text { font-size: var(--fs-xs); color: var(--ink-500); line-height: 1.5; }
+.cl-snip { display: grid; gap: 2px; justify-items: start; }
+.cl-pill {
+  --c: var(--sky);
+  display: inline-block; padding: 5px 12px; border-radius: 8px; background: var(--c);
+  border: 1.5px solid rgba(27, 32, 64, .55); color: var(--ink-900); font-size: var(--fs-sm); line-height: 1.3;
+}
+.cl-pill.is-hat { border-radius: 16px 16px 8px 8px; }
+
+/* style.css 的 `svg { display: block }` 會蓋過 Blockly 用屬性 display="none" 藏起來的捲軸（例如關掉的工具箱捲軸），這裡讓屬性生效 */
+.cl-blocks svg[display="none"] { display: none; }
