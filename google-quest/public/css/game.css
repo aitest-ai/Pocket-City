@@ -1,0 +1,127 @@
+/* 小Q探險隊：遊戲畫面（固定 1366×768 舞台，等比縮放） */
+:root{--sky1:#bfe9ff;--sky2:#e9f8ff;--grass:#7cc26a;--grass2:#5aa54e;--ink:#17323d;--mut:#5b7480;--teal:#1f9bb0;--teal2:#127386;--sun:#ffc83d;--red:#e5534b;--card:#fffdf7;--line:#d6e4ea}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d2530;font-family:"Microsoft JhengHei UI","Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;cursor:pointer}
+#stage{position:absolute;left:50%;top:50%;width:1366px;height:768px;transform-origin:50% 50%;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 60%);}
+.scr{position:absolute;inset:0}
+.gbtn{border:0;border-radius:14px;padding:10px 22px;font-size:20px;font-weight:700;background:#fff;color:var(--ink);box-shadow:0 4px 0 #b7cbd3;transition:transform .08s}
+.gbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b7cbd3}
+.gbtn.pri{background:var(--sun);box-shadow:0 4px 0 #c99412}
+.gbtn.teal{background:var(--teal);color:#fff;box-shadow:0 4px 0 var(--teal2)}
+.gbtn:disabled{opacity:.5;cursor:default}
+.art{position:relative}.art img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.art>svg{display:block;width:100%;height:100%}
+.star path{stroke:#b98a00;stroke-width:1.2}.star.on path{fill:var(--sun)}.star.off path{fill:#e3ebee;stroke:#b8c7cd}
+/* 地面：角色的腳踩在 .ground 的上緣 */
+.ground{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(var(--grass),var(--grass2));border-top:6px solid #a5dd8c}
+.on-ground{position:absolute;bottom:120px}
+/* ---------- 開始畫面 ---------- */
+#start .title{position:absolute;left:0;right:0;top:120px;text-align:center}
+#start h1{margin:0;font-size:76px;letter-spacing:4px;color:#fff;text-shadow:0 5px 0 var(--teal2),0 10px 20px rgba(0,0,0,.2)}
+#start .sub{font-size:26px;color:var(--teal2);font-weight:700;margin-top:10px}
+#start .go{position:absolute;left:50%;top:380px;transform:translateX(-50%);font-size:34px;padding:18px 60px;border-radius:22px}
+#start .note{position:absolute;left:0;right:0;top:480px;text-align:center;color:var(--mut);font-size:17px}
+#start .guide{width:170px;height:243px;left:220px}
+#start .corner{position:absolute;right:20px;bottom:14px;font-size:15px}#start .corner a{color:#fff;opacity:.9}
+/* ---------- 登入 ---------- */
+#login .card{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:520px;background:var(--card);border-radius:26px;padding:28px 36px 24px;box-shadow:0 12px 0 rgba(0,0,0,.08),0 18px 40px rgba(0,0,0,.15)}
+#login h2{margin:0 0 4px;font-size:32px;text-align:center}
+#login .school{text-align:center;color:var(--mut);margin-bottom:16px}
+#login label{display:block;font-weight:700;font-size:19px;margin:12px 0 6px}
+#login select,#login input{width:100%;height:52px;font:inherit;font-size:22px;border:3px solid var(--line);border-radius:14px;padding:0 14px;background:#fff;color:var(--ink);outline:0}
+#login select:focus,#login input:focus{border-color:var(--teal)}
+#login .err{min-height:56px;color:var(--red);font-weight:700;margin-top:10px;font-size:17px}
+#login .err small{display:block;color:var(--mut);font-weight:400}
+#login .gbtn{width:100%;font-size:24px;margin-top:4px}
+#login .guide{width:150px;height:214px;right:150px}
+/* ---------- HUD ---------- */
+.hud{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(255,255,255,.82);border-bottom:3px solid rgba(31,155,176,.25);z-index:5}
+.hud .who{font-weight:700;font-size:20px}
+.hud .chip{display:flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:4px 14px;font-weight:700;font-size:18px;box-shadow:0 2px 0 #d3e2e8}
+.hud .sp{flex:1}
+.hud .gbtn{font-size:17px;padding:7px 16px}
+.clsbar{display:flex;align-items:center;gap:10px;font-weight:700}
+.clsbar .bar{width:260px;height:20px;border-radius:99px;background:#dfeef3;overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.08)}
+.clsbar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),#ff9f43);border-radius:99px;transition:width 1s}
+/* ---------- 地圖 ---------- */
+#map .path{position:absolute;inset:0}
+#map .node{position:absolute;width:150px;text-align:center;transform:translate(-50%,-100%);cursor:pointer;border:0;background:none;padding:0}
+#map .node .isl{width:150px;height:110px}
+#map .node .lab{display:inline-block;background:#fff;border-radius:12px;padding:4px 12px;font-weight:700;font-size:17px;box-shadow:0 3px 0 #c8d9df;margin-top:4px;white-space:nowrap}
+#map .node .num{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:22px;display:grid;place-items:center;border:4px solid #fff}
+#map .node:hover .isl{transform:translateY(-4px)}#map .node .isl{transition:transform .15s}
+#map .empty{position:absolute;left:50%;top:260px;transform:translateX(-50%);background:#fff;border-radius:20px;padding:26px 40px;font-size:24px;font-weight:700;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.08)}
+#map .guide{width:140px;height:200px;left:60px}
+#map .bubble{position:absolute;left:200px;bottom:300px;max-width:420px}
+.bubble{background:#fff;border-radius:20px;padding:14px 18px;font-size:19px;line-height:1.55;box-shadow:0 6px 0 rgba(0,0,0,.07);position:relative}
+.bubble::after{content:"";position:absolute;left:-12px;bottom:22px;border:12px solid transparent;border-right-color:#fff;border-left:0}
+/* 關卡清單 */
+.panel{position:absolute;inset:0;background:rgba(13,37,48,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+.panel .pbox{width:880px;max-height:640px;overflow:auto;background:var(--card);border-radius:28px;padding:26px 32px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.panel h2{margin:0 0 4px;font-size:30px}.panel .ps{color:var(--mut);margin-bottom:16px;font-size:17px}
+.lvls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lv{display:flex;align-items:center;gap:14px;border:3px solid var(--line);border-radius:18px;padding:12px 16px;background:#fff;text-align:left;font-size:19px;font-weight:700;color:var(--ink)}
+.lv .ln{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#e4f4f7;color:var(--teal2);font-size:20px;flex:none}
+.lv .lt{flex:1}.lv .lt small{display:block;color:var(--mut);font-weight:400;font-size:14px}
+.lv.deep .ln{background:#fff1cf;color:#a06a00}
+.lv.locked{opacity:.45;cursor:not-allowed}.lv.done{border-color:#b6e3a6}
+.lv:not(.locked):hover{border-color:var(--teal)}
+/* ---------- 關卡畫面 ---------- */
+#play .main{position:absolute;left:14px;top:76px;width:944px;bottom:14px}
+#play .side{position:absolute;right:14px;top:76px;width:394px;bottom:14px;display:flex;flex-direction:column;gap:10px}
+.mission{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 5px 0 rgba(0,0,0,.06);flex:1;min-height:0;overflow:auto;position:relative}
+.mission .mt{font-size:15px;color:var(--mut);font-weight:700}
+.mission h3{margin:2px 0 10px;font-size:23px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;font-size:18px;line-height:1.45;color:var(--mut)}
+.steps li .ck{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid #c5d6dc;display:grid;place-items:center;font-weight:800;font-size:15px;margin-top:1px}
+.steps li.cur{background:#e6f7fa;color:var(--ink);font-weight:700}.steps li.cur .ck{border-color:var(--teal);color:var(--teal)}
+.steps li.ok{color:#4a8a3c}.steps li.ok .ck{background:#6cc25b;border-color:#6cc25b;color:#fff}
+.hintbox{margin-top:8px;background:#fff8dc;border-radius:12px;padding:8px 12px;font-size:17px;line-height:1.5}
+.hintbox ol{margin:4px 0 0;padding-left:22px}
+.talk{display:flex;align-items:flex-end;gap:6px;height:236px;flex:none;position:relative}
+.talk .guide{width:120px;height:171px;flex:none;position:relative;z-index:1}
+.talk .tground{position:absolute;left:0;right:0;bottom:0;height:34px;border-radius:0 0 20px 20px;background:linear-gradient(var(--grass),var(--grass2));border-top:4px solid #a5dd8c}
+.talk .guide{margin-bottom:30px}
+.talk .bubble{flex:1;margin-bottom:58px;font-size:18px;max-height:200px;overflow:auto}
+.talk .bubble.bad{background:#ffe9e6}.talk .bubble.bad::after{border-right-color:#ffe9e6}
+.talk .bubble.good{background:#e8f8e2}.talk .bubble.good::after{border-right-color:#e8f8e2}
+.sidebtns{display:flex;gap:8px}.sidebtns .gbtn{flex:1;font-size:18px;padding:9px 10px}
+/* 題目 */
+.quiz .qq{font-size:20px;font-weight:700;line-height:1.5;margin-bottom:10px}
+.quiz .ch{display:block;width:100%;text-align:left;border:3px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;margin-bottom:9px;font-size:18px;line-height:1.45;color:var(--ink)}
+.quiz .ch:hover:not(:disabled){border-color:var(--teal)}
+.quiz .ch.no{border-color:#f0b4ae;background:#fff3f1;color:#9b4740;text-decoration:line-through}
+.quiz .ch.yes{border-color:#7dcb6b;background:#effbea}
+.quiz .ch:disabled{cursor:default}
+/* 情境畫面（沒有模擬器的深度任務） */
+.scene{position:absolute;inset:0;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.06)}
+.scene .sart{position:absolute;inset:0}
+.scene .scard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:700px;background:#fff;border-radius:22px;padding:24px 30px;font-size:22px;line-height:1.6;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.scene .scard h4{margin:0 0 8px;font-size:26px}
+.idcard{display:flex;gap:20px;align-items:center}.idcard .pic{width:120px;height:120px;border-radius:20px;background:#e4f4f7;flex:none}
+.idcard .mail{font-family:Consolas,monospace;font-size:22px;background:#f1f6f8;border-radius:8px;padding:2px 8px}
+.idcard .mail b{color:var(--teal2)}.idcard .mail i{font-style:normal;color:#c46b00}
+/* 過關 */
+.win{position:absolute;inset:0;background:rgba(13,37,48,.55);display:flex;align-items:center;justify-content:center;z-index:30}
+.win .wbox{width:560px;background:var(--card);border-radius:30px;padding:30px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.3);animation:pop .35s ease-out}
+.win h2{margin:0;font-size:40px}.win .bigstars{margin:14px 0}.win .bigstars .star{margin:0 6px;animation:pop .4s ease-out backwards}
+.win .bigstars .star:nth-child(2){animation-delay:.15s}.win .bigstars .star:nth-child(3){animation-delay:.3s}
+.win .meta{color:var(--mut);font-size:18px}.win .cls{margin:14px 0 18px;font-size:20px;font-weight:700;color:var(--teal2)}
+.win .wb{display:flex;gap:14px;justify-content:center}
+.win .saving{font-size:15px;color:var(--mut);min-height:20px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+/* 錯誤面板 */
+#gq-fail{position:absolute;inset:0;background:rgba(13,37,48,.55);display:flex;align-items:center;justify-content:center;z-index:999}
+#gq-fail .fbox{width:640px;background:#fff;border-radius:22px;padding:22px 28px;box-shadow:0 14px 40px rgba(0,0,0,.3);border-top:10px solid var(--red)}
+#gq-fail .ft{font-size:28px;font-weight:800;margin-bottom:10px}
+#gq-fail .fr{font-size:19px;line-height:1.55;margin:6px 0}
+#gq-fail details{margin:10px 0;color:var(--mut);font-size:14px}#gq-fail pre{white-space:pre-wrap;font-size:12px;max-height:140px;overflow:auto;background:#f4f7f8;padding:8px;border-radius:8px;-webkit-user-select:text;user-select:text}
+#gq-fail .fb{display:flex;gap:10px;justify-content:flex-end}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 22px;border-radius:14px;font-size:18px;z-index:60}
+.preview-flag{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:#fff4ce;border:2px solid #e9c46a;border-radius:99px;padding:3px 16px;font-weight:700;z-index:50;font-size:15px}
+.gwrap{flex:none;position:relative;z-index:1}
+.bubble.down::after{left:auto;right:90px;bottom:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+.win .wb{margin-top:10px}

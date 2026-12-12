@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全班任務地圖｜小Q探險隊</title>
+<link rel="stylesheet" href="css/game.css">
+<style>
+#board .top{position:absolute;left:0;right:0;top:0;height:90px;display:flex;align-items:center;gap:20px;padding:0 30px}
+#board h1{margin:0;font-size:40px;color:#fff;text-shadow:0 4px 0 var(--teal2)}
+#board .utabs{display:flex;gap:8px}#board .utabs button{border:0;border-radius:12px;padding:8px 16px;font-size:18px;font-weight:700;background:rgba(255,255,255,.7);color:var(--ink)}
+#board .utabs button.on{background:#fff;box-shadow:0 3px 0 #b7cbd3;color:var(--teal2)}
+#board .meter{position:absolute;left:40px;right:40px;top:104px;height:86px;background:rgba(255,255,255,.85);border-radius:24px;padding:14px 24px;display:flex;align-items:center;gap:20px}
+#board .meter .big{font-size:40px;font-weight:900;min-width:180px;display:flex;align-items:center;gap:8px}
+#board .meter .track{flex:1;height:30px;border-radius:99px;background:#dfeef3;position:relative;box-shadow:inset 0 3px 0 rgba(0,0,0,.08)}
+#board .meter .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--sun),#ff9f43);transition:width 1.2s}
+#board .meter .flag{position:absolute;top:-12px;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:13px;font-weight:700;color:var(--mut)}
+#board .meter .flag:last-child{transform:translateX(-85%)}#board .meter .flag i{display:block;width:16px;height:54px;margin:0 auto;border-left:3px solid #8aa0a8}
+#board .meter .flag.got{color:#b26b00}#board .meter .flag.got i{border-color:#ff9f43}
+#board .grid{position:absolute;left:40px;right:40px;top:210px;bottom:140px;display:grid;grid-template-columns:repeat(8,1fr);gap:12px;align-content:start}
+#board .tile{background:rgba(255,255,255,.9);border-radius:18px;padding:8px 10px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.08);transition:transform .3s}
+#board .tile .seat{font-size:30px;font-weight:900;color:var(--mut)}
+#board .tile .pips{display:flex;gap:4px;justify-content:center;margin-top:2px}
+#board .tile .pips i{width:14px;height:14px;border-radius:50%;background:#dbe7eb}
+#board .tile .pips i.d1{background:#9ad48a}#board .tile .pips i.d3{background:var(--sun);box-shadow:0 0 0 2px #ffe8a3}
+#board .tile.all{background:#fff7d6;box-shadow:0 4px 0 #f0c040}#board .tile.all .seat{color:#b26b00}
+#board .tile.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{transform:scale(1.25);box-shadow:0 0 0 8px rgba(255,200,61,.8)}100%{transform:scale(1)}}
+#board .feed{position:absolute;right:40px;bottom:28px;display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-end}
+#board .feed div{background:#fff;border-radius:12px;padding:6px 14px;font-size:20px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.08);animation:pop .4s}
+#board .guide{width:120px;height:171px;left:40px}
+#board .msg{position:absolute;left:170px;bottom:150px;max-width:520px}
+.party{position:absolute;inset:0;pointer-events:none;z-index:40;display:flex;align-items:center;justify-content:center}
+.party .pt{background:#fff;border-radius:30px;padding:24px 50px;font-size:44px;font-weight:900;color:var(--teal2);box-shadow:0 14px 40px rgba(0,0,0,.25);animation:pop .5s}
+.party .cf{position:absolute;top:-20px;width:12px;height:20px;border-radius:3px;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(820px) rotate(720deg)}}
+.offline{position:absolute;left:50%;top:96px;transform:translateX(-50%);background:#ffe9e6;color:#a33;border-radius:12px;padding:6px 16px;font-weight:700;z-index:20}
+</style></head><body>
+<div id="stage"></div>
+<script src="art/manifest.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function(){const {h,$,api}=GQ;const qs=new URLSearchParams(location.search);const tok=localStorage.getItem('gq-ttok');const cls=qs.get('cls')||'',y=qs.get('y')||'';
+GQ.fitStage();const stage=$('#stage');const s=h('div',{class:'scr',id:'board'});stage.append(s);
+s.append(GQ.art('bg_board',()=>`<svg viewBox="0 0 1366 768" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0f5"/><stop offset="1" stop-color="#e9f8ff"/></linearGradient></defs><rect width="1366" height="768" fill="url(#g)"/></svg>`,'bgart'),h('div',{class:'ground'}));
+const g=h('div',{class:'on-ground',style:'left:40px'},GQ.guide('cheer'));s.append(g);$('.guide',g).style.cssText='width:120px;height:171px';
+const msg=h('div',{class:'bubble msg'},'大家一起把星星點亮吧！');s.append(msg);
+const top=h('div',{class:'top'},h('h1',{},`${cls}・全班任務地圖`),h('div',{class:'utabs'}),h('span',{style:'flex:1'}),h('button',{class:'gbtn',onclick:()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})},'全螢幕'));
+const meter=h('div',{class:'meter'}),grid=h('div',{class:'grid'}),feed=h('div',{class:'feed'});s.append(top,meter,grid,feed);
+if(!tok){GQ.fail('全班投影畫面',{message:'找不到老師的登入資料',fix:'請先在這台電腦登入老師後台，再從後台打開投影畫面。'},{close:false});return}
+let unit=null,prev=null,lastPct=null;const MS=[[25,'星星小隊出發'],[50,'一半點亮了'],[75,'快完成了'],[100,'全班完成']];
+async function tick(){let d;try{d=await api(`/api/t?a=board&cls=${encodeURIComponent(cls)}&y=${encodeURIComponent(y)}`,{token:tok});const o=$('.offline',s);if(o)o.remove()}
+  catch(e){if(!$('.offline',s))s.append(h('div',{class:'offline'},'暫時連不上伺服器（'+e.message+'），會自動再試'));return}
+  if(!d.units.length){grid.innerHTML='';meter.innerHTML='<div style="font-size:24px;font-weight:700">這個班還沒有開放任何單元。到老師後台打開單元後，這裡會自動出現。</div>';return}
+  if(!unit||!d.units.some(u=>u.id===unit)){unit=d.units.slice().sort((a,b)=>(d.open[b.id]||0)-(d.open[a.id]||0))[0].id}
+  const tabs=$('.utabs',top);tabs.innerHTML='';d.units.forEach(u=>tabs.append(h('button',{class:u.id===unit?'on':'',onclick:()=>{unit=u.id;prev=null;lastPct=null;tick()}},`第 ${u.n} 單元`)));
+  const U=d.units.find(u=>u.id===unit);const K=l=>U.id+'.'+l.id;
+  let stars=0;d.students.forEach(st=>U.levels.forEach(l=>{const L=st.levels[K(l)];if(L&&L.done)stars+=L.stars||1}));
+  const goal=Math.max(1,d.students.length*U.levels.length*3),pct=Math.min(100,Math.round(stars/goal*100));
+  meter.innerHTML='';meter.append(h('div',{class:'big',html:GQ.starSvg(true,42)+' '+stars}),h('div',{class:'track'},h('div',{class:'fill',style:`width:${pct}%`}),MS.map(([p,t])=>h('div',{class:'flag'+(pct>=p?' got':''),style:`left:${p}%`},h('i'),t))));
+  if(lastPct!==null){const hit=MS.find(([p])=>lastPct<p&&pct>=p);if(hit)party(hit[1])}lastPct=pct;
+  grid.innerHTML='';const fresh=[];
+  d.students.sort((a,b)=>a.seat-b.seat).forEach(st=>{const pips=U.levels.map(l=>{const L=st.levels[K(l)];const was=prev&&prev[st.seat]&&prev[st.seat][K(l)];if(L&&L.done&&!was)fresh.push([st.seat,l.title]);return h('i',{class:L&&L.done?(L.stars>=3?'d3':'d1'):''})});
+    const all=U.levels.every(l=>(st.levels[K(l)]||{}).done);const t=h('div',{class:'tile'+(all?' all':'')},h('div',{class:'seat'},String(st.seat)),h('div',{class:'pips'},pips));if(prev&&fresh.some(f=>f[0]===st.seat))t.classList.add('flash');grid.append(t)});
+  if(prev)fresh.slice(0,4).forEach(([seat,title])=>{const f=h('div',{},`${seat} 號 過了「${title}」`);feed.append(f);setTimeout(()=>f.remove(),9000)});
+  if(fresh.length&&prev)msg.textContent=`太棒了！剛剛有 ${fresh.length} 關被點亮！`;
+  prev={};d.students.forEach(st=>{prev[st.seat]={};U.levels.forEach(l=>{if((st.levels[K(l)]||{}).done)prev[st.seat][K(l)]=1})})}
+function party(text){const p=h('div',{class:'party'},h('div',{class:'pt'},text+'！'));const C=['#ffc83d','#ff9f43','#1f9bb0','#7cc26a','#e5534b'];
+  for(let i=0;i<70;i++)p.append(h('i',{class:'cf',style:`left:${Math.random()*100}%;background:${C[i%5]};animation-delay:${Math.random()*1.2}s`}));stage.append(p);setTimeout(()=>p.remove(),4200)}
+tick();setInterval(tick,5000)})();
+</script></body></html>

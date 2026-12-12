@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>老師後台｜小Q探險隊</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='7' stroke='%231f9bb0' stroke-width='4' fill='white'/%3E%3Cpath d='M15 15l6 6' stroke='%23ff9f43' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--teal:#1f9bb0;--teal2:#127386;--line:#dbe5e9;--mut:#5b7480;--bg:#f2f6f7;--ink:#17323d;--red:#c0392b}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.55 "Microsoft JhengHei UI","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.top{height:52px;background:var(--teal2);color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px}
+.top .brand{font-weight:700;font-size:17px}.top .sp{flex:1}.top select{font:inherit;border-radius:6px;border:0;padding:3px 6px}
+.top button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:6px;padding:5px 12px}
+.tw{display:flex;min-height:calc(100vh - 52px)}
+.menu{width:230px;flex:none;background:#fff;border-right:1px solid var(--line);padding:10px 8px;overflow:auto}
+.menu .grp{font-size:12px;color:var(--mut);padding:10px 12px 4px;font-weight:700}
+.menu button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:7px 12px;margin-bottom:1px;border-left:3px solid transparent}
+.menu button:hover{background:#f1f6f8}.menu button.on{background:#e3f3f6;border-left-color:var(--teal);color:var(--teal2);font-weight:700}
+.menu .dot{width:8px;height:8px;border-radius:50%;background:#cfdbe0;flex:none}.menu .dot.open{background:#41b35d}.menu .dot.wip{background:transparent;border:1px dashed #b5c5cb}
+.menu small{color:var(--mut);margin-left:auto;font-size:12px}
+.main{flex:1;padding:18px 24px 60px;min-width:0}
+h2{margin:0 0 10px;font-size:22px}h3{margin:0 0 8px;font-size:17px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+input,select,textarea{font:inherit;padding:6px 10px;border:1px solid #9fb2b9;border-radius:5px;background:#fff}
+textarea{width:100%;min-height:150px}
+.btn{border:1px solid var(--teal2);background:var(--teal2);color:#fff;border-radius:6px;padding:6px 16px}
+.btn.ghost{background:#fff;color:var(--ink);border-color:#9fb2b9}.btn.small{padding:3px 10px;font-size:14px}.btn.danger{background:#fff;color:var(--red);border-color:#e3aaa3}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border-bottom:1px solid #edf2f4;padding:6px 8px;text-align:left;white-space:nowrap;vertical-align:top}
+th{background:#f7fafb;color:var(--mut);font-weight:600;position:sticky;top:0;z-index:1}
+td.nm{font-weight:700}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:calc(100vh - 260px)}
+.cell{cursor:pointer;min-width:96px;border-radius:6px}
+.cell:hover{background:#f1f8fa}
+.cell .st{display:inline-flex;gap:1px;vertical-align:-2px}.cell .st svg{width:13px;height:13px}
+.cell small{display:block;color:var(--mut);font-size:12px;line-height:1.35}
+.cell.live{background:#fff8e1}.cell.none{color:#b9c6cb}
+.cell .er{color:var(--red)}
+tr.sum td{background:#f7fafb;font-size:13px;color:var(--mut);font-weight:600}
+.tag{display:inline-block;border-radius:99px;padding:0 9px;font-size:12px;background:#edf2f4}.tag.ok{background:#dff3e3;color:#23863a}.tag.no{background:#fde8e6;color:var(--red)}.tag.wip{background:#fff3cd;color:#8a6400}
+.sumtxt{color:var(--mut);margin:4px 0 10px}
+.err{color:var(--red);min-height:1.4em;margin:6px 0;white-space:pre-line}
+.note{color:var(--mut);font-size:13px}
+.lg{max-width:380px;margin:70px auto}.lg input{display:block;width:100%;margin:6px 0 10px;padding:9px 12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17323d;color:#fff;padding:9px 18px;border-radius:6px;display:none;z-index:99}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;padding:6px 12px;border-radius:8px;border:2px solid var(--line);background:#fff}
+.switch.on{border-color:#41b35d;background:#eefaf0;color:#23863a}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal .mb{background:#fff;border-radius:10px;padding:18px 22px;width:560px;max-height:85vh;overflow:auto}
+.modal dl{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;margin:8px 0}.modal dt{color:var(--mut)}.modal dd{margin:0}
+.fail{background:#fff;border:1px solid #f0c2bc;border-left:6px solid var(--red);border-radius:8px;padding:12px 16px;margin-bottom:14px}
+.fail b{display:block;font-size:16px}.fail .fx{color:var(--mut)}
+.star path{stroke:#b98a00;stroke-width:1.2}.star.on path{fill:#ffc83d}.star.off path{fill:#e3ebee;stroke:#b8c7cd}
+.ulist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.uitem{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.uitem .n{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.uitem .t{flex:1}.uitem .t small{display:block;color:var(--mut)}
+#gq-fail{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:999}
+#gq-fail .fbox{width:560px;background:#fff;border-radius:10px;padding:18px 22px;border-top:8px solid var(--red)}#gq-fail .ft{font-size:20px;font-weight:700;margin-bottom:6px}#gq-fail .fr{margin:4px 0}#gq-fail pre{white-space:pre-wrap;font-size:12px;background:#f4f7f8;padding:6px;max-height:120px;overflow:auto}#gq-fail .fb{text-align:right}#gq-fail .gbtn{font:inherit;border:1px solid #9fb2b9;background:#fff;border-radius:6px;padding:5px 14px;margin-left:6px}
+</style></head><body>
+<div class="top"><span class="brand">小Q探險隊｜老師後台</span><span id="yr"></span><span class="sp"></span><span id="who"></span><button id="lo" hidden>登出</button></div>
+<div id="root"></div><div id="toast"></div>
+<script src="art/manifest.js"></script>
+<script src="js/common.js"></script>
+<script src="js/teacher.js"></script>
+</body></html>
