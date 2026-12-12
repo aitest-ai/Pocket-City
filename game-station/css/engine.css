@@ -56,6 +56,8 @@
 /* ───────── App.kit（zones/kit.js） ───────── */
 .kit-view { position: absolute; inset: 0; }
 .kit-bar { position: absolute; right: 10px; top: 10px; z-index: 3; display: flex; gap: 6px; }
+/* 窄螢幕時右上角有工具欄的開合按鈕（.zs-side-toggle），讓開它，「重來」才不會被蓋住 */
+@media (max-width: 1099px) { .kit-bar { right: 66px; } }
 .kit-focus {
   position: absolute; left: 50%; top: 56px; transform: translateX(-50%); z-index: 3; pointer-events: none;
   padding: 6px 14px; border-radius: 99px; background: var(--sun); border: 2px solid var(--ink-900);

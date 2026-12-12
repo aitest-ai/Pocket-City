@@ -70,7 +70,8 @@
       if (!items.length) return;
       var grid = el('div', { class: 'cc-cards cc-cards--works' });
       items.forEach(function (it) { grid.appendChild(render(it)); });
-      wrap.appendChild(el('h3', { class: 'cc-h', text: title }), grid);
+      wrap.appendChild(el('h3', { class: 'cc-h', text: title }));
+      wrap.appendChild(grid);
     }
     section('我的遊戲', games, function (g) {
       var img = el('img', { alt: '' });

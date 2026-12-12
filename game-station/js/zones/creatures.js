@@ -9,7 +9,7 @@
   var Z = 'creatures';
   var L = App.codeLab;
   var MAX_KINDS = 12, MAX_CREATURES = 30;
-  var BUILTIN = [{ id: 'builtin:slime', name: '史萊姆' }, { id: 'builtin:robot', name: '機器人' }, { id: 'builtin:bird', name: '小鳥' }];
+  var BUILTIN = [{ id: 'builtin:slime', name: '果凍怪' }, { id: 'builtin:robot', name: '機器人' }, { id: 'builtin:bird', name: '小鳥' }];
   var ROLE = { enemy: { name: '對手', color: '#ff7a59' }, friend: { name: '朋友', color: '#3ecfa4' } };
 
   /* 模型縮圖（同一次使用中快取） */

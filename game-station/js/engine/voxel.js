@@ -158,9 +158,17 @@
 
   function thumb(model, size) {
     var gd = grid(model);
-    var c = iso(gd.W, gd.H, gd.D, function (x, y, z) {
-      if (z < 0 || z >= gd.D) return null;
-      var i = gd.get(x, y, gd.D - 1 - z);   // 臉朝向看的人
+    // 只框住有方塊的範圍：小模型（只用到空間的一角）才不會縮成縮圖邊緣的一小點
+    var lo = [gd.W, gd.H, gd.D], hi = [-1, -1, -1];
+    for (var y = 0; y < gd.H; y++) for (var z = 0; z < gd.D; z++) for (var x = 0; x < gd.W; x++) {
+      if (!gd.get(x, y, z)) continue;
+      var p = [x, y, z];
+      for (var k = 0; k < 3; k++) { if (p[k] < lo[k]) lo[k] = p[k]; if (p[k] > hi[k]) hi[k] = p[k]; }
+    }
+    if (hi[0] < 0) { lo = [0, 0, 0]; hi = [gd.W - 1, gd.H - 1, gd.D - 1]; }
+    var c = iso(hi[0] - lo[0] + 1, hi[1] - lo[1] + 1, hi[2] - lo[2] + 1, function (x, y, z) {
+      if (x < 0 || y < 0 || z < 0 || x > hi[0] - lo[0] || y > hi[1] - lo[1] || z > hi[2] - lo[2]) return null;
+      var i = gd.get(lo[0] + x, lo[1] + y, hi[2] - z);   // 臉朝向看的人
       return i ? model.palette[i - 1] : null;
     }, size || 160, '#2a3470');
     return Promise.resolve(c.toDataURL('image/png'));

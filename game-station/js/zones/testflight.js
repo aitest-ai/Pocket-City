@@ -42,6 +42,11 @@
         g.title = ((g.title || '同學的遊戲') + '（來自 ' + g.author + '）').slice(0, 30);
       }
       g.launchedAt = 0;   // 別人的星球在自己的星系裡先停在發射台
+      // 同一段分享碼再貼一次：更新原本那一份，不要多出一份
+      var same = App.games.list().filter(function (o) {
+        return o.author && o.author === g.author && o.createdAt === g.createdAt && o.author !== me;
+      })[0];
+      if (same) { g.id = same.id; g.feedback = same.feedback || g.feedback; g.launchedAt = same.launchedAt || 0; }
       var cur = App.state.currentGame;
       App.kit.saveGame(g, { now: true });
       if (cur) App.state.currentGame = cur;

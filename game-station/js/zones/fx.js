@@ -171,7 +171,8 @@
         commit();
       }, 600);
       var tText = ui.field({ label: '遊戲名字（大字）', value: look.title.text, maxLength: 30, placeholder: game.title || '例如：火山星星大冒險',
-        onInput: function (v) { look.title.text = v.trim(); titleSoon(); } });
+        // 這一欄就是「遊戲名字」：跟登艦艙、星球建造艙的取名一樣，同步到 game.title（展覽廳、證書、作品倉庫用它）
+        onInput: function (v) { look.title.text = v.trim(); if (look.title.text) game.title = look.title.text; titleSoon(); } });
       var tSub = ui.field({ label: '一句介紹（小字）', value: look.title.sub, maxLength: 60, placeholder: '例如：收集五顆星星，小心熔岩',
         onInput: function (v) { look.title.sub = v.trim(); titleSoon(); } });
       var tColor = ui.swatches({ label: '標題顏色', colors: TITLE_COLORS, value: look.title.color, onChange: function (c) {

@@ -526,7 +526,11 @@
         info.appendChild(el('div', { class: 'gl-info__meta' },
           el('span', null, ui.icon('thumb', 16), el('span', { text: '回饋卡 ' + ((g.feedback || []).length) + ' 張' })),
           el('span', null, ui.icon('save', 16), el('span', { text: '定版 ' + ((g.versions || []).length) + ' 個' }))));
-        if (launched) {
+        // 同學的星球只能看、能玩，導覽詞和發射留給作者自己
+        if (typeof tourPanel !== 'undefined') tourPanel.hidden = isVisitor(g);
+        if (isVisitor(g)) {
+          if (!launched) info.appendChild(el('p', { class: 'ctl__hint', text: '同學的星球停在你的發射台，可以登陸去玩。' }));
+        } else if (launched) {
           info.appendChild(el('p', { class: 'ctl__hint', text: '發射時間：' + new Date(g.launchedAt).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }));
         } else {
           info.appendChild(ui.button({ label: '發射這顆星球', icon: 'rocket', kind: 'primary', block: true, onClick: launch }));
@@ -534,7 +538,7 @@
       }
       function launch() {
         var g = sel();
-        if (g.launchedAt > 0) return;
+        if (g.launchedAt > 0 || isVisitor(g)) return;
         g.launchedAt = Date.now();
         App.kit.saveGame(g);
         App.track('gallery.launch');
@@ -550,6 +554,7 @@
         onInput: function () { saveTour(); } });
       var saveTour = App.util.debounce(function () {
         var g = sel();
+        if (isVisitor(g)) return;
         g.tour = tourField.get().trim();
         App.save();   // 導覽詞是展覽資料，不算修改遊戲
         if (g.tour) App.markStep(Z, 'tour');
@@ -568,10 +573,12 @@
           saveTour();
         } });
       }));
-      shell.side.appendChild(ui.panel({ title: '寫導覽詞', icon: 'edit', collapsible: true, body: [
+      var tourPanel = ui.panel({ title: '寫導覽詞', icon: 'edit', collapsible: true, body: [
         el('p', { class: 'ctl__hint', text: '你是館長，介紹你的星球。三句話就夠：按下面的按鈕可以幫你起個頭。' }),
         chips, tourField.el
-      ] }));
+      ] });
+      shell.side.appendChild(tourPanel);
+      tourPanel.hidden = isVisitor(sel());
 
       /* ── 分享碼 ── */
       var shareBox = el('div', { class: 'gl-share' });

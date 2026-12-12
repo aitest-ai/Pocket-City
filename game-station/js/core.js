@@ -672,6 +672,14 @@
   };
 
   /* ───────── 作品資料 ───────── */
+  var sigs = {};
+  // 紀錄類欄位（回饋卡、定版、導覽詞、發射）不算「改遊戲」
+  var NOT_EDIT = { updatedAt: 1, feedback: 1, versions: 1, notes: 1, tour: 1, launchedAt: 1 };
+  function sigOf(item) {
+    return JSON.stringify(item, function (k, v) { return this === item && NOT_EDIT[k] ? undefined : v; });
+  }
+  // 第一次讀到時記下原樣；之後只有 put 會更新
+  function remember(item) { if (item && item.id) sigs[item.id] = sigOf(item); }
   function table(name) {
     return {
       list: function () {
@@ -679,11 +687,13 @@
         return Object.keys(t).map(function (k) { return t[k]; })
           .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
       },
-      get: function (id) { return App.state[name][id] || null; },
+      get: function (id) { var it = App.state[name][id] || null; if (it && !(it.id in sigs)) remember(it); return it; },
       put: function (item) {
         if (!item.id) item.id = util.uid(name === 'games' ? 'g' : 'm');
         item.createdAt = item.createdAt || Date.now();
-        item.updatedAt = Date.now();
+        // 內容真的變了才更新「最後修改」時間（只是進出艙不算）
+        if (sigs[item.id] !== sigOf(item)) item.updatedAt = Date.now();
+        remember(item);
         App.state[name][item.id] = item;
         App.save();
         return item;
@@ -692,6 +702,10 @@
         delete App.state[name][id];
         App.state.works = App.state.works.filter(function (w) { return w.ref !== id; });
         if (name === 'games' && App.state.currentGame === id) App.state.currentGame = null;
+        if (name === 'models') Object.keys(App.state.games).forEach(function (k) {
+          var g = App.state.games[k];
+          if (g.hero && g.hero.model === id) g.hero.model = 'builtin:astronaut';
+        });
         App.blobs.del('thumb:' + id);
         App.save();
       }
@@ -701,7 +715,9 @@
   App.models = table('models');
   App.games.current = function () {
     var id = App.state.currentGame;
-    return (id && App.state.games[id]) || null;
+    var g = (id && App.state.games[id]) || null;
+    if (g && !(g.id in sigs)) remember(g);
+    return g;
   };
   App.games.setCurrent = function (id) {
     App.state.currentGame = App.state.games[id] ? id : null;
