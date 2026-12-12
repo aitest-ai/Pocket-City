@@ -1,0 +1,62 @@
+/* world.css — 擁有者：world
+ * 太空站大廳（hub）的 HUD：疊在 3D 畫面上，只佔四個角落與下方中間，盡量不擋住畫面。 */
+
+.wd-stage { position: absolute; inset: 0; }
+.wd-stage canvas:focus-visible { outline: 3px solid var(--sun) !important; outline-offset: -3px; }
+
+.wd-hud { position: absolute; inset: 0; pointer-events: none; }
+.wd-hud > * { pointer-events: auto; }
+
+.wd-tl { position: absolute; top: 14px; left: 14px; }
+.wd-tr {
+  position: absolute; top: 14px; right: 14px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 6px 4px 4px; border-radius: 999px;
+  background: rgba(20, 26, 58, .72); color: var(--hull-50);
+}
+.wd-me { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.wd-me__avatar {
+  --suit: var(--coral);
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--suit); border: 2px solid var(--hull-50); color: var(--hull-0); flex: none;
+}
+.wd-me__nick { max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wd-count {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+  border-radius: 999px; background: var(--hull-50); color: var(--ink-900); font-size: var(--fs-sm); white-space: nowrap;
+}
+.wd-count .icon { color: #d99a00; }
+
+.wd-keys {
+  position: absolute; left: 14px; bottom: 14px;
+  display: grid; gap: 6px; padding: 10px 12px;
+  border-radius: var(--r-md); background: rgba(20, 26, 58, .72); color: var(--hull-50);
+  font-size: var(--fs-sm); pointer-events: none;
+}
+.wd-keys__row { display: flex; align-items: center; gap: 8px; }
+.wd-keys kbd { min-width: 26px; height: 26px; padding: 0 6px; font-size: var(--fs-xs); color: var(--ink-900); }
+.wd-keys__mouse { opacity: .9; }
+
+.wd-hint {
+  --zone: var(--sky);
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  width: max-content; max-width: min(520px, calc(100vw - 600px)); min-width: 300px;
+  display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px;
+  border-radius: var(--r-lg);
+  animation: wd-rise .22s var(--ease);
+}
+.wd-hint__icon {
+  display: grid; place-items: center; flex: none; width: 46px; height: 46px;
+  border: var(--bd); border-radius: var(--r-md); background: var(--zone); color: var(--ink-900);
+}
+.wd-hint__text { flex: 1; min-width: 0; font-size: var(--fs-md); line-height: 1.4; }
+.wd-hint__text strong { font-weight: 400; font-size: var(--fs-lg); }
+.wd-hint__text .badge { vertical-align: middle; }
+.wd-hint .btn { flex: none; }
+@keyframes wd-rise { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+html[data-motion="reduce"] .wd-hint { animation: none; }
+
+@media (max-width: 1000px) {
+  .wd-keys { display: none; }
+  .wd-hint { max-width: calc(100vw - 32px); }
+}

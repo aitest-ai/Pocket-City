@@ -90,7 +90,8 @@
     var geo = Engine.mesher.build({
       W: gd.W, H: gd.H, D: gd.D, scale: s,
       offset: [-gd.W * s / 2, 0, -gd.D * s / 2],
-      get: function (x, y, z) { return gd.get(x, y, z); },
+      // 模型的臉畫在 z=0，遊戲裡「前面」是 +z，所以沿 z 翻過來。
+      get: function (x, y, z) { return z < 0 || z >= gd.D ? 0 : gd.get(x, y, gd.D - 1 - z); },
       color: function (id) { return pal[id - 1] || pal[0]; }
     });
     var m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
@@ -114,7 +115,7 @@
     if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, size, size); }
     var span = (W + D) * 0.87 + 1, tall = (W + D) * 0.5 + H + 1;
     var u = Math.min(size * 0.86 / span, size * 0.86 / tall);
-    var ox = size / 2 + (D - W) * 0.87 * u / 2, oy = size / 2 - (H - (W + D) * 0.5) * u / 2 + u * 0.3;
+    var ox = size / 2 - (W - D) * 0.87 * u / 2, oy = size / 2 - ((W + D) * 0.5 - H) * u / 2;
     function pt(x, y, z) { return [ox + (x - z) * 0.87 * u, oy + ((x + z) * 0.5 - y) * u]; }
     function quad(a, b, cc, d, fill) {
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(cc[0], cc[1]); ctx.lineTo(d[0], d[1]); ctx.closePath();
@@ -138,7 +139,11 @@
 
   function thumb(model, size) {
     var gd = grid(model);
-    var c = iso(gd.W, gd.H, gd.D, function (x, y, z) { var i = gd.get(x, y, z); return i ? model.palette[i - 1] : null; }, size || 160, '#2a3470');
+    var c = iso(gd.W, gd.H, gd.D, function (x, y, z) {
+      if (z < 0 || z >= gd.D) return null;
+      var i = gd.get(x, y, gd.D - 1 - z);   // 臉朝向看的人
+      return i ? model.palette[i - 1] : null;
+    }, size || 160, '#2a3470');
     return Promise.resolve(c.toDataURL('image/png'));
   }
 

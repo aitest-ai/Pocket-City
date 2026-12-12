@@ -52,3 +52,15 @@
 .blocklyTreeRow { min-height: 40px; border-radius: 0 12px 12px 0; margin: 2px 6px 2px 0 !important; }
 .blocklyTreeLabel { font-family: var(--font) !important; font-size: var(--fs-sm) !important; }
 .blocklyTreeIcon { display: none; }
+
+/* ───────── App.kit（zones/kit.js） ───────── */
+.kit-view { position: absolute; inset: 0; }
+.kit-bar { position: absolute; right: 10px; top: 10px; z-index: 3; display: flex; gap: 6px; }
+.kit-focus {
+  position: absolute; left: 50%; top: 56px; transform: translateX(-50%); z-index: 3; pointer-events: none;
+  padding: 6px 14px; border-radius: 99px; background: var(--sun); border: 2px solid var(--ink-900);
+  font-size: var(--fs-sm); opacity: 0; transition: opacity .2s;
+}
+.kit-focus.is-on { opacity: 1; }
+.kit-need { position: absolute; inset: 0; display: grid; place-items: center; }
+.kit-need .empty { background: var(--hull-50); border: var(--bd); border-radius: var(--r-lg); box-shadow: var(--press); max-width: 460px; }

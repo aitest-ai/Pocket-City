@@ -239,7 +239,8 @@
       grid.box(12, 2, 4, 12, 2, 4, 3);
       grid.box(14, 2, 13, 16, 2, 15, 11);
       grid.box(2, 2, 2, 3, 2, 3, 8);
-      g.level.spawn = [3, 2, 9];
+      // 起點在靠鏡頭的一側，整個關卡都在主角前方，鏡頭不會被高台擋住。
+      g.level.spawn = [9, 2, 16];
       g.level.things.push(
         thing('gem', 9, 4, 9), thing('gem', 14, 5, 5), thing('gem', 4, 7, 13),
         thing('gem', 16, 2, 9), thing('gem', 14, 3, 14),

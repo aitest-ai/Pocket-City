@@ -344,6 +344,7 @@ kbd {
   display: flex; flex-direction: column; gap: 12px; padding: 12px; padding-bottom: 96px;
   overflow-y: auto; background: var(--hull-50); border-left: var(--bd);
 }
+.zs-side > * { flex: none; }   /* 面板不要被擠扁，工具欄自己捲動 */
 .zs-side-toggle { display: none !important; }
 
 /* 跟著做 */

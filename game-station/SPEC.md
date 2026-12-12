@@ -244,47 +244,67 @@ DATA.suits = [hex…]                 // 太空衣顏色
 
 ---
 
-## 6. Engine 合約（全域 `Engine`，`js/engine/`）
+## 6. Engine 合約（全域 `Engine`，`js/engine/`，已實作）
 
-> 引擎階段會把這一節補到可實作的細節；資料形狀從現在起固定，改動需升版。
+測試頁：`lab/engine.html?t=demo|collect|platform|dodge|maze`（`&blocks=1` 用積木操作、`&editor=1` 顯示積木編輯器、`&title=1` 顯示標題畫面）。
 
 ### 6.1 Game
 ```js
 Game = {
-  v: 1, id, title, template: 'demo'|'collect'|'platform'|'dodge'|'maze',
-  createdAt, updatedAt,
-  settings: { camera: 'follow'|'top'|'side', gravity: 20, lives: 3 },
-  hero:  { model: modelId | 'builtin:astronaut', speed: 4, jump: 7 },
-  kinds: { [kindId]: { name, role: 'enemy'|'friend', model, program: BlocklyJSON|null } },
-  level: { size: [W, H, D], blocks: '<RLE>', spawn: [x, y, z],
-           things: [ { id, type: 'gem'|'goal'|'spring'|'creature'|'prop'|'checkpoint', pos: [x, y, z], rot, kind, model } ] },
-  program: BlocklyJSON | null,       // 主角／遊戲主程式（一個工作區）
-  look: { sky: 'nebula', sfx: { [event]: name }, particles: { [event]: name }, music: 'none', title: { text, sub, color } },
-  notes: [ { ts, text } ], feedback: [ { ts, from, like, wish } ], tour: ''
+  v: 1, id, title, template: 'demo'|'collect'|'platform'|'dodge'|'maze', createdAt, updatedAt,
+  settings: { camera: 'follow'|'top'|'side', gravity: 22, lives: 3,
+              controls: 'auto'|'blocks',     // auto：方向鍵/WASD/空白鍵內建操作；blocks：只聽主角程式（第 4 艙切換）
+              rules: 'auto'|'blocks',        // auto：碰寶物加分、依 win 判定過關、碰熔岩/敵人扣命；blocks：全部由程式決定（第 5 艙切換）
+              win: 'gems'|'goal'|'any',      // 自動規則的過關條件
+              timeLimit: 0 },                // 秒；0 = 不限時（只在自動規則有效）
+  hero:  { model: modelId | 'builtin:astronaut', speed: 4, jump: 8 },
+  kinds: { [kindId]: { name, role: 'enemy'|'friend', model, speed: 2, program: BlocklyJSON|null } },
+  level: { size: [20, 10, 20], blocks: '<RLE>', spawn: [x, y, z],
+           things: [ { id, type: 'gem'|'goal'|'spring'|'checkpoint'|'creature'|'prop', pos: [x, y, z], rot: 0..3, kind?, model? } ] },
+  program: BlocklyJSON | null,     // 主角程式（一個工作區）
+  look: { sky, sfx: { [event]: soundName }, particles: { [event]: effectName }, music, title: { text, sub, color } },
+  notes: [ { ts, text } ], feedback: [ { ts, from, like, wish } ], versions: [ { ts, note } ], tour: ''
 }
-VoxelModel = { v: 1, id, name, kind: 'hero'|'creature'|'prop', size: [w, h, d], palette: [hex…], data: '<RLE>', updatedAt }
 ```
-座標：x 右、y 上、z 朝鏡頭；一格 = 1 單位；主角約 1 格寬、1.6 格高。
+- 座標：x 右、y 上、z 朝鏡頭（「前」＝ -z，畫面上方）。一格 = 1。物件的 `pos` 是它所在的「空氣格」（站在 y-1 的方塊上）。
+- 方塊 id：`Engine.game.BLOCKS[id]`（1 草地…11 熔岩 hazard、10 冰 slippery…），0 是空氣。
+- look 的事件名：`gem` `jump` `win` `lose` `hurt` `spring` `land`。音效名見 `Engine.sfx.SOUNDS`、特效名見 `Engine.EFFECTS`、天空見 `Engine.SKIES`、音樂見 `Engine.sfx.MUSIC`。
+- 預設跳躍力 8、重力 22 → 一次跳 1.45 格高（只上得去一格）、約 2.5 格遠。
 
 ### 6.2 模組
 ```js
-Engine.game.blank(template) → Game        .sanitize(any) → Game        .BLOCKS  .THINGS  .TEMPLATES
-Engine.level.decode(game) → { W, H, D, data: Uint8Array, get(x,y,z), set(x,y,z,id) }      .encode(game, grid)
-Engine.level.buildMesh(grid, opts) → THREE.Group                                       // 編輯器與執行期共用
-Engine.voxel.builtin(name) → VoxelModel   .mesh(model, opts) → THREE.Mesh   .thumb(model) → Promise<dataURL>
-Engine.blocks.mount(container, { target: 'hero'|'creature', unlock: 4..7, value: BlocklyJSON, onChange }) → { save(), compile(), dispose(), flash(blockId) }
-Engine.compile(BlocklyJSON) → Script[]                                                 // 無頭編譯
-Engine.run(stage, game, { mode: 'play'|'scout', hud, onEvent }) → Runtime
-Runtime: .start() .pause() .resume() .reset() .dispose() .state .stats .on(evt, fn)
-         // evt: 'win'|'lose'|'gem'|'hurt'|'say'|'var'|'script'
-Engine.analyze(game) → { items: [{ kind, id, text }], params: { reachGoal, gemsReachable, gemsTotal, jumpHeight, jumpDistance, … } }
-Engine.sfx.play(name)  .names  .music(name|null)
+Engine.game.blank(template) → Game         .sanitize(any) → Game       .sanitizePack({game, models}) → {game, models}
+            .thing(type, x, y, z, extra)   .clone(g)  .gems(g)  .goal(g)  .BLOCKS  .THINGS  .TEMPLATES  .SIZE
+Engine.level.decode(game) → Grid           .encode(game, grid)         .create(W,H,D)   .buildMesh(grid, {shadows}) → THREE.Group
+  Grid: .W .H .D .get(x,y,z) .set(x,y,z,id) .box(x0,y0,z0,x1,y1,z1,id) .solid(x,y,z) .top(x,z) .count() .inside(x,y,z)
+Engine.voxel.builtin(name) .resolve(id, fallbackName) .mesh(model, { height, recolor }) .grid(model) .blank(kind)
+            .thumb(model, size) → Promise<dataURL>    .gameThumb(game, size) → Promise<dataURL>   .names
+            // 內建：astronaut slime robot bird crate tree crystal flower；模型的臉畫在 z=0（mesh 會自動轉成朝 +z）
+Engine.mesher.build({ W,H,D, get, color, scale, offset }) → BufferGeometry   // 只產生外露面，頂點色
+Engine.sfx.play(name)  .music(name|null)  .SOUNDS  .MUSIC  .names
+Engine.compile(BlocklyJSON) → { scripts: [{ event, key|thing|sec, body }], orphans, count, unknown }
+Engine.script.BLOCKS（積木目錄，唯一來源） .available(unlock, who) .CATS
+Engine.blocks.mount(container, { target: 'hero'|'creature', unlock: 4..7, value, onChange(json, stats), readOnly })
+              → { workspace, save(), compile(), stats() → { count, types }, flash(blockId), load(json), resize(), dispose() }
+Engine.blocks.build([{ hat: 'sg_key_hold', fields: { KEY: 'right' }, body: [{ type: 'sg_move', fields: {…}, next?, inputs? }] }]) → BlocklyJSON
+Engine.run(stage, game, { mode: 'play'|'scout', hud: 容器元素, title: bool, keyTarget, keysAlways, onEvent(evt, data) }) → Runtime
+Engine.analyze(game) → { items: [{ kind: 'good'|'think'|'tip', id, text }], params: { jumpHeight, jumpDistance, gemsTotal, gemsReachable, reachGoal, pathLength, blocks, reachableCells, hazards, enemies } }
+Engine.physicsParams(game) → { jumpHeight, jumpDistance, springHeight, springDistance }
 ```
-- `mode: 'scout'`：主角程式還沒寫（第 3 艙）時的「探測模式」，用內建操作走關卡，不觸發規則。
-- 積木分階段解鎖：`unlock` 4＝事件＋動作，5＝再加偵測／變數／遊戲，6＝再加迴圈與生物行為，7＝再加聲光。
-- 直譯器每個腳本是一條協程，迴圈每圈讓出一次，永遠不會卡死畫面。
-
----
+Runtime：
+```js
+rt.start()        // 開始迴圈；opts.title 時先顯示標題畫面，否則直接開始
+rt.play() .pause() .resume() .reset() .reload(game, autoplay) .dispose() .focus() .burst(effect, x, y, z)
+rt.state  // { status: 'ready'|'playing'|'paused'|'won'|'lost', score, lives, time, gemsTotal, gemsLeft }
+rt.stats  // { jumps, falls, hurts, gems, playTime, maxHeight, reachedGoal, scripts }
+rt.hero() rt.grid()
+rt.on(evt, fn) // 'start' 'win' 'lose' 'gem' 'hurt' 'var' 'say' 'script'(blockId) 'reset'
+```
+- `hud` 容器要 `position: relative`（用 class `game-view`），HUD 會疊在上面；舞台 canvas 也放在同一個容器。
+- 鍵盤只在舞台 canvas（或 `keyTarget`）有焦點時作用；點畫面會自動取得焦點。`keysAlways: true` 時只要不是在輸入框都會作用。
+- `rt.dispose()` 可以重複呼叫；舞台釋放時也會自動呼叫。
+- 積木開放：4＝事件＋移動＋跳＋說；5＝碰到、每幾秒、變數、如果、過關、等待…；6＝重複、生物行為、偵測主角；7＝音效、特效、震動。
+- 直譯器不用 eval；迴圈每圈讓出一次，永遠不會卡死畫面。
 
 ## 7. 老師端
 

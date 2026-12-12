@@ -1,0 +1,16 @@
+/* zones/boarding.css — 擁有者：engine */
+.bd-keys { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-sm); }
+.bd-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bd-part {
+  --c: var(--sky);
+  display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px;
+  border: var(--bd); border-radius: var(--r-md); background: var(--hull-0); box-shadow: var(--press);
+  font-size: var(--fs-md); text-align: left; transition: transform var(--dur) var(--ease);
+}
+.bd-part:hover { transform: translateY(-2px); }
+.bd-part__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--c); border: 2px solid var(--ink-900); flex: none; }
+.bd-part.is-seen { background: #e3fbf3; }
+.bd-part.is-seen::after { content: '✓'; margin-left: auto; color: #12936c; }
+.bd-ask { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #fff4d1; border: 1.5px solid var(--ink-900); }
+.bd-phys { font-size: var(--fs-sm); padding: 8px 10px; border-radius: 10px; background: #d5ecff; }
+.bd-title { font-size: var(--fs-lg); font-weight: 400; }

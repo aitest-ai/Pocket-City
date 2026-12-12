@@ -686,7 +686,7 @@
 
     /* 鏡頭 */
     var camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
-    var CAMS = { follow: [0, 5.5, 8.5], top: [0, 15, 4], side: [0, 3.5, 12] };
+    var CAMS = { follow: [0, 7.5, 9], top: [0, 16, 5], side: [0, 4, 13] };
     function placeCamera(snap) {
       var off = CAMS[game.settings.camera] || CAMS.follow;
       var tx = hero.x + off[0], ty = hero.y + off[1], tz = hero.z + off[2];
