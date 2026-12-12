@@ -428,6 +428,19 @@
         }
         keepInside(p, APO - PR - (margin || 0.15));
       }
+      // 鏡頭用：每次先推回「超出最多」的那面牆，結果不受面的順序影響，每扇門前的鏡頭角度才會一樣。
+      function pullInside(p, lim) {
+        for (var it = 0; it < 4; it++) {
+          var worst = -1, over = 0;
+          for (var i = 0; i < SEG; i++) {
+            var o = p.x * faceN[i].x + p.z * faceN[i].z - lim;
+            if (o > over) { over = o; worst = i; }
+          }
+          if (worst < 0) return;
+          p.x -= faceN[worst].x * over; p.z -= faceN[worst].z * over;
+        }
+        keepInside(p, lim);
+      }
       function keepInside(p, lim) {
         for (var i = 0; i < SEG; i++) {
           var n = faceN[i], dd = p.x * n.x + p.z * n.z;
@@ -821,16 +834,17 @@
       })();
 
       /* ───── 起點 ───── */
-      var pos = new THREE.Vector3(), heading = 0;
+      var pos = new THREE.Vector3(), heading = 0, returned = false;
       (function spawn() {
         var from = lastRoute && lastRoute.name === 'zone' ? lastRoute.params.id : null;
         var d = from && doors.filter(function (x) { return x.id === from; })[0];
         if (d) {
           // 從艙回來：站在那扇門前，面向大廳。
-          var p = polar(d.phi, APO - 1.6);
+          var p = polar(d.phi, APO - 3.0);
           pos.set(p.x, 0, p.z);
           heading = Math.atan2(-Math.cos(d.phi), -Math.sin(d.phi));
           d.amount = 1;
+          returned = true;
         } else {
           // 平常：站在中央圓環上，面向「下一站」的艙門。
           var next = doors.filter(function (x) { return x.open && !x.done; })[0] || doors[0];
@@ -843,6 +857,8 @@
       })();
       var vel = new THREE.Vector3();
       var camOff = new THREE.Vector3(-Math.sin(heading) * CAM_DIST, 0, -Math.cos(heading) * CAM_DIST);
+      // 從艙回來時背後就是牆，鏡頭斜放在側後方，才看得到主角、艙門和大廳。
+      if (returned) camOff.applyAxisAngle(new THREE.Vector3(0, 1, 0), 1.0);
       var camPos = new THREE.Vector3(), look = new THREE.Vector3(), camFirst = true;
 
       /* ───── HUD ───── */
@@ -880,7 +896,7 @@
           if (t.open) btn = '按 E 進入';
           if (t.done) badge = ui.badge('完成', 'good');
         } else if (t.kind === 'console') {
-          color = CORAL; iconName = 'list'; name = '任務中心'; text = '看看所有任務、作品和太空護照'; btn = '按 E 打開';
+          color = CORAL; iconName = 'list'; name = '任務中心'; text = '看看任務、作品和太空護照'; btn = '按 E 打開';
         } else {
           color = t.found ? SUN : SKY; iconName = t.data.icon || 'sparkle'; name = t.data.title;
           text = t.found ? '你來過這裡了，可以再看一次' : '這裡好像有什麼東西'; btn = '按 E 看看';
@@ -1140,14 +1156,14 @@
         camOff.multiplyScalar(CAM_DIST / ol);
         want.set(pos.x + camOff.x, CAM_H, pos.z + camOff.z);
         // 虛擬鏡頭可以在牆外；真正的鏡頭被擋在牆內（不回寫 camOff，否則貼牆時方向會越轉越偏）。
-        keepInside(want, APO - 0.6);
+        pullInside(want, APO - 0.6);
         var hd = Math.hypot(want.x - pos.x, want.z - pos.z), short = CAM_DIST - hd;
         // 鏡頭經過控制台上方時抬高，才不會被全像投影和標籤擋住。
         var wr = Math.hypot(want.x, want.z);
         // 貼牆時鏡頭離主角近，就跟著放低，變成越過肩膀往大廳看，而不是從正上方往下看。
         want.y = Math.max(2.7, CAM_H * hd / CAM_DIST + 0.9 * (short / CAM_DIST)) + Math.max(0, 3.8 - wr) / 3.8 * 2.4;
         if (!calm && speed > 0.5) want.y += Math.sin(walkPhase * 2) * 0.035 * sw;
-        var ahead = 1.6 + Math.max(0, short) * 0.5;
+        var ahead = 1.6 + Math.max(0, short) * 0.3;
         tmp.set(pos.x - camOff.x / CAM_DIST * ahead, 1.3, pos.z - camOff.z / CAM_DIST * ahead);
         if (camFirst) { camPos.copy(want); look.copy(tmp); camFirst = false; }
         else {
@@ -1180,6 +1196,7 @@
           faceCam(e.label, e.x, e.z2);
         });
         faceCam(holo.label, 0, 0);
+        holo.label.visible = Math.hypot(camera.position.x, camera.position.z) > 4.5;   // 鏡頭在正上方時藏起來，不擋畫面
         if (!calm) {
           holo.ball.rotation.y = t * 0.6;
           holo.wire.rotation.y = -t * 0.3;
@@ -1196,6 +1213,7 @@
         o.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
       }
 
+      window.__wd = { pos: pos, camOff: camOff, cam: camera };
       st.start();
 
       return function cleanup() {

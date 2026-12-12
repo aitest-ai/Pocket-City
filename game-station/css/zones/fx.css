@@ -1,1 +1,29 @@
-/* zones/fx.css — 施工中 */
+/* zones/fx.css — 擁有者：zone-fx（第 7 艙：聲光艙） */
+.fx-count {
+  display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px;
+  border: 1.5px solid var(--ink-900); border-radius: var(--r-sm); background: #fff4d1;
+  font-size: var(--fs-sm); line-height: 1.5;
+}
+.fx-count .icon { margin-top: 2px; color: #b07d00; }
+.fx-count.is-many { background: #ffe1c2; }
+
+.fx-rows { display: grid; gap: 8px; }
+.fx-row { display: grid; grid-template-columns: 92px 1fr 40px; gap: 6px; align-items: center; }
+.fx-row__ev { display: flex; align-items: center; gap: 5px; font-size: var(--fs-sm); color: var(--ink-700); min-width: 0; }
+.fx-row__ev span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-row .ctl { min-width: 0; }
+.fx-row .select { min-height: 40px; padding: 4px 34px 4px 10px; font-size: var(--fs-sm); background-position: right 8px center; }
+
+.fx-skies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fx-sky {
+  display: grid; gap: 4px; padding: 5px 5px 6px; min-height: 40px;
+  border: var(--bd); border-radius: var(--r-sm); background: var(--hull-0); box-shadow: var(--press);
+  font-size: var(--fs-sm); transition: transform var(--dur) var(--ease);
+}
+.fx-sky:hover { transform: translateY(-2px); }
+.fx-sky__swatch { display: block; height: 42px; border-radius: 7px; border: 1.5px solid var(--ink-900); }
+.fx-sky.is-on { background: var(--sun); box-shadow: 0 0 0 3px var(--hull-0), 0 0 0 5px var(--ink-900); }
+.fx-sky__name { text-align: center; }
+
+.fx-music { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.fx-music .btn { min-width: 84px; }
